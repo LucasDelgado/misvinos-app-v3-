@@ -1,25 +1,42 @@
 /* eslint-disable @next/next/no-img-element */
-import { useState } from "react"
-import { Wine } from "@/types/wine"
-import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { Star, Upload } from "lucide-react"
-import { WINE_TYPES } from "@/types/wine"
-import { motion, AnimatePresence } from "framer-motion"
+import { useState } from "react";
+import { Wine } from "@/types/wine";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Star, Upload } from "lucide-react";
+import { WINE_TYPES } from "@/types/wine";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface EditModalProps {
-  isOpen: boolean
-  onOpenChange: (open: boolean) => void
-  wine: Wine
-  onSave: (wine: Wine) => void
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  wine: Wine;
+  onSave: (wine: Wine) => void;
 }
 
-export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps) => {
-  const [isLoading, setIsLoading] = useState(false)
+export const EditModal = ({
+  isOpen,
+  onOpenChange,
+  wine,
+  onSave,
+}: EditModalProps) => {
+  const [isLoading, setIsLoading] = useState(false);
   const [editForm, setEditForm] = useState({
     ...wine,
     name: wine?.name || "",
@@ -31,13 +48,15 @@ export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps
     vintage: wine?.vintage || "",
     price: wine?.price || "",
     description: wine?.description || "",
-  })
-  const [editRating, setEditRating] = useState(wine?.rating?.toString() || "")
-  const [editImagePreview, setEditImagePreview] = useState<string | null>(wine?.image || null)
+  });
+  const [editRating, setEditRating] = useState(wine?.rating?.toString() || "");
+  const [editImagePreview, setEditImagePreview] = useState<string | null>(
+    wine?.image || null
+  );
 
   const handleEditSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
+    e.preventDefault();
+    setIsLoading(true);
 
     try {
       const updatedWine: Wine = {
@@ -45,44 +64,44 @@ export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps
         ...editForm,
         rating: Number.parseFloat(editRating),
         image: editImagePreview || wine.image,
-      }
+      };
 
-      onSave(updatedWine)
-      onOpenChange(false)
+      onSave(updatedWine);
+      onOpenChange(false);
     } catch (error) {
-      console.error("Error al actualizar el vino:", error)
+      console.error("Error al actualizar el vino:", error);
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+    const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader()
+      const reader = new FileReader();
       reader.onload = (e) => {
-        setEditImagePreview(e.target?.result as string)
-      }
-      reader.readAsDataURL(file)
+        setEditImagePreview(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
     }
-  }
+  };
 
   const handleRatingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
+    const value = e.target.value;
     if (value === "") {
-      setEditRating("")
-      return
+      setEditRating("");
+      return;
     }
 
     // Validar el formato del número (permitir números enteros y decimales hasta 1 decimal)
-    const regex = /^\d*\.?\d{0,1}$/
+    const regex = /^\d*\.?\d{0,1}$/;
     if (regex.test(value)) {
-      const numValue = parseFloat(value)
+      const numValue = parseFloat(value);
       if (!isNaN(numValue) && numValue >= 0 && numValue <= 10) {
-        setEditRating(value)
+        setEditRating(value);
       }
     }
-  }
+  };
 
   return (
     <AnimatePresence>
@@ -98,7 +117,9 @@ export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps
             >
               <div className="shrink-0 px-6 pt-6">
                 <DialogHeader>
-                  <DialogTitle className="dark:text-white">Editar Vino</DialogTitle>
+                  <DialogTitle className="dark:text-white">
+                    Editar Vino
+                  </DialogTitle>
                   <DialogDescription className="dark:text-gray-400">
                     Modifica los detalles del vino
                   </DialogDescription>
@@ -127,11 +148,20 @@ export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps
                           <div className="flex flex-col items-center justify-center pt-5 pb-6">
                             <Upload className="w-8 h-8 mb-4 text-gray-500 dark:text-gray-400" />
                             <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-                              <span className="font-semibold">Haz clic para subir</span> o arrastra y suelta
+                              <span className="font-semibold">
+                                Haz clic para subir
+                              </span>{" "}
+                              o arrastra y suelta
                             </p>
                           </div>
                         )}
-                        <input id="edit-image" type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
+                        <input
+                          id="edit-image"
+                          type="file"
+                          className="hidden"
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                        />
                       </label>
                     </div>
                   </div>
@@ -145,7 +175,9 @@ export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps
                       <Input
                         id="edit-name"
                         value={editForm.name}
-                        onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, name: e.target.value })
+                        }
                         className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                         required
                       />
@@ -159,7 +191,9 @@ export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps
                       <Input
                         id="edit-winery"
                         value={editForm.winery}
-                        onChange={(e) => setEditForm({ ...editForm, winery: e.target.value })}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, winery: e.target.value })
+                        }
                         className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                       />
                     </div>
@@ -171,15 +205,17 @@ export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps
                       </Label>
                       <Select
                         value={editForm.type}
-                        onValueChange={(value: "tinto" | "blanco") => setEditForm({ ...editForm, type: value })}
+                        onValueChange={(value: "tinto" | "blanco") =>
+                          setEditForm({ ...editForm, type: value })
+                        }
                       >
                         <SelectTrigger className="dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent className="dark:bg-gray-700 dark:border-gray-600">
                           {Object.entries(WINE_TYPES).map(([key, value]) => (
-                            <SelectItem 
-                              key={key} 
+                            <SelectItem
+                              key={key}
                               value={key}
                               className="dark:text-white dark:focus:bg-gray-600"
                             >
@@ -198,7 +234,9 @@ export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps
                       <Input
                         id="edit-region"
                         value={editForm.region}
-                        onChange={(e) => setEditForm({ ...editForm, region: e.target.value })}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, region: e.target.value })
+                        }
                         className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                       />
                     </div>
@@ -211,7 +249,9 @@ export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps
                       <Input
                         id="edit-vintage"
                         value={editForm.vintage}
-                        onChange={(e) => setEditForm({ ...editForm, vintage: e.target.value })}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, vintage: e.target.value })
+                        }
                         className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                       />
                     </div>
@@ -224,7 +264,9 @@ export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps
                       <Input
                         id="edit-price"
                         value={editForm.price}
-                        onChange={(e) => setEditForm({ ...editForm, price: e.target.value })}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, price: e.target.value })
+                        }
                         className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                         placeholder="$45.000"
                       />
@@ -254,7 +296,9 @@ export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps
                         </div>
                         <span className="text-sm min-w-[60px]">
                           {editRating}
-                          <span className="text-[11px] text-gray-400 dark:text-gray-500 text-bottom relative left-[2px]">/10</span>
+                          <span className="text-[11px] text-gray-400 dark:text-gray-500 text-bottom relative left-[2px]">
+                            /10
+                          </span>
                         </span>
                       </div>
                     </div>
@@ -262,13 +306,21 @@ export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps
 
                   {/* Descripción */}
                   <div className="space-y-2">
-                    <Label htmlFor="edit-description" className="dark:text-white">
+                    <Label
+                      htmlFor="edit-description"
+                      className="dark:text-white"
+                    >
                       Descripción
                     </Label>
                     <Textarea
                       id="edit-description"
                       value={editForm.description}
-                      onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
+                      onChange={(e) =>
+                        setEditForm({
+                          ...editForm,
+                          description: e.target.value,
+                        })
+                      }
                       className="min-h-[100px] dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                       placeholder="Describe las características del vino..."
                     />
@@ -291,5 +343,5 @@ export const EditModal = ({ isOpen, onOpenChange, wine, onSave }: EditModalProps
         </Dialog>
       )}
     </AnimatePresence>
-  )
-} 
+  );
+};

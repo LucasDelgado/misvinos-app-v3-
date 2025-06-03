@@ -1,11 +1,12 @@
 import { AddWineFormData, Wine } from "@/types/wine";
 import { createBrowserClient } from "@supabase/ssr";
+import { Provider } from "@supabase/supabase-js";
 
 export const createClient = () =>
   createBrowserClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-);
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
 
 export const loginMagicLinkRepository = async (email: string) => {
   const supabase = createClient();
@@ -18,9 +19,20 @@ export const loginMagicLinkRepository = async (email: string) => {
   return data;
 };
 
+export const loginMediaSocialRepository = async (provider: Provider) => {
+  const supabase = createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+  });
+  if (error) {
+    throw error;
+  }
+  return data;
+};
+
 export const addWineRepository = async (wine: AddWineFormData) => {
   const supabase = createClient();
-  
+
   // Si wine.image es un File, subirlo primero
   if (wine.image instanceof File) {
     try {
@@ -31,7 +43,7 @@ export const addWineRepository = async (wine: AddWineFormData) => {
       throw new Error("Error al subir la imagen");
     }
   }
-  
+
   const { data, error } = await supabase.from("wines").insert(wine);
   if (error) {
     console.error("Error al agregar el vino:", error);
@@ -70,7 +82,7 @@ export const updateWineRepository = async (wine: Wine) => {
       region: wine.region,
       vintage: wine.vintage,
       price: wine.price,
-      winery: wine.winery
+      winery: wine.winery,
     })
     .eq("id", wine.id)
     .eq("user_id", wine.user_id);
@@ -100,19 +112,23 @@ export const uploadImageRepository = async (file: File) => {
   const supabase = createClient();
 
   // Obtener la sesión actual
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
   if (!session) {
     throw new Error("No hay sesión activa");
   }
 
-  const fileExt = file.name.split('.').pop()
-  const fileName = `${session.user.id}/${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`
-  
+  const fileExt = file.name.split(".").pop();
+  const fileName = `${session.user.id}/${Math.random()
+    .toString(36)
+    .substring(2)}_${Date.now()}.${fileExt}`;
+
   const { error } = await supabase.storage
     .from("mis.vinos.bucket")
     .upload(fileName, file, {
       upsert: true,
-      cacheControl: '3600'
+      cacheControl: "3600",
     });
 
   if (error) {
@@ -121,9 +137,9 @@ export const uploadImageRepository = async (file: File) => {
   }
 
   // Obtener la URL pública del archivo
-  const { data: { publicUrl } } = supabase.storage
-    .from('mis.vinos.bucket')
-    .getPublicUrl(fileName);
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from("mis.vinos.bucket").getPublicUrl(fileName);
 
   return publicUrl;
 };

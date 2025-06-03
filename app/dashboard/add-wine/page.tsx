@@ -1,43 +1,61 @@
 /* eslint-disable @next/next/no-img-element */
-"use client"
+"use client";
 
-import type React from "react"
-import type { AddWineFormData } from "@/types/wine"
+import type React from "react";
+import type { AddWineFormData } from "@/types/wine";
 
-import { useState, useRef } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { Upload, Star, Camera, X, Plus } from "lucide-react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { Badge } from "@/components/ui/badge"
-import { WINE_TYPES, WineTypeKey } from "@/types/wine"
-import { addWineRepository } from "@/repository/sql"
-import { useToast } from "@/components/ui/use-toast"
-import { Toaster } from "@/components/ui/toaster"
-import { useAuth } from "@/hooks/useAuth"
-import { useApp } from "@/context/AppContext"
+import { useState, useRef } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Upload, Star, Camera, X, Plus } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Badge } from "@/components/ui/badge";
+import { WINE_TYPES, WineTypeKey } from "@/types/wine";
+import { addWineRepository } from "@/repository/sql";
+import { useToast } from "@/components/ui/use-toast";
+import { Toaster } from "@/components/ui/toaster";
+import { useAuth } from "@/hooks/useAuth";
+import { useApp } from "@/context/AppContext";
 
 export default function AddWine() {
-  const router = useRouter()
-  const { user } = useAuth()
-  const { toast } = useToast()
-  const { refreshWines } = useApp()
-  const [isLoading, setIsLoading] = useState(false)
-  const [showCustomGrapeInput, setShowCustomGrapeInput] = useState(false)
-  const [customGrape, setCustomGrape] = useState("")
+  const router = useRouter();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const { refreshWines } = useApp();
+  const [isLoading, setIsLoading] = useState(false);
+  const [showCustomGrapeInput, setShowCustomGrapeInput] = useState(false);
+  const [customGrape, setCustomGrape] = useState("");
 
   // Estados para la cámara
-  const [isCameraOpen, setIsCameraOpen] = useState(false)
-  const [stream, setStream] = useState<MediaStream | null>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Estado principal del vino
   const [wine, setWine] = useState<Partial<AddWineFormData>>({
@@ -51,29 +69,31 @@ export default function AddWine() {
     region: "",
     vintage: "",
     price: "",
-    winery: ""
-  })
+    winery: "",
+  });
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
+    const file = e.target.files?.[0];
     if (file) {
       // Generar un nombre único para el archivo
-      const fileExt = file.name.split('.').pop()
-      const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`
-      
-      const reader = new FileReader()
+      const fileExt = file.name.split(".").pop();
+      const fileName = `${Math.random()
+        .toString(36)
+        .substring(2)}_${Date.now()}.${fileExt}`;
+
+      const reader = new FileReader();
       reader.onload = (e) => {
-        const imageUrl = e.target?.result as string
-        setWine(prev => ({ 
-          ...prev, 
+        const imageUrl = e.target?.result as string;
+        setWine((prev) => ({
+          ...prev,
           image: fileName,
           imageFile: file,
-          imagePreview: imageUrl
-        }))
-      }
-      reader.readAsDataURL(file)
+          imagePreview: imageUrl,
+        }));
+      };
+      reader.readAsDataURL(file);
     }
-  }
+  };
 
   const openCamera = async () => {
     try {
@@ -83,94 +103,98 @@ export default function AddWine() {
           width: { ideal: 1280 },
           height: { ideal: 720 },
         },
-      })
+      });
 
-      setStream(mediaStream)
-      setIsCameraOpen(true)
+      setStream(mediaStream);
+      setIsCameraOpen(true);
 
       setTimeout(() => {
         if (videoRef.current) {
-          videoRef.current.srcObject = mediaStream
-          videoRef.current.play()
+          videoRef.current.srcObject = mediaStream;
+          videoRef.current.play();
         }
-      }, 100)
+      }, 100);
     } catch (error) {
-      console.error("Error accessing camera:", error)
-      alert("No se pudo acceder a la cámara. Por favor, verifica los permisos.")
+      console.error("Error accessing camera:", error);
+      alert(
+        "No se pudo acceder a la cámara. Por favor, verifica los permisos."
+      );
     }
-  }
+  };
 
   const closeCamera = () => {
     if (stream) {
-      stream.getTracks().forEach((track) => track.stop())
-      setStream(null)
+      stream.getTracks().forEach((track) => track.stop());
+      setStream(null);
     }
-    setIsCameraOpen(false)
-  }
+    setIsCameraOpen(false);
+  };
 
   const capturePhoto = () => {
     if (videoRef.current && canvasRef.current) {
-      const video = videoRef.current
-      const canvas = canvasRef.current
-      const context = canvas.getContext("2d")
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      const context = canvas.getContext("2d");
 
       if (context) {
-        canvas.width = video.videoWidth
-        canvas.height = video.videoHeight
-        context.drawImage(video, 0, 0, canvas.width, canvas.height)
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
         // Generar un nombre único para el archivo
-        const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.jpg`
+        const fileName = `${Math.random()
+          .toString(36)
+          .substring(2)}_${Date.now()}.jpg`;
 
         canvas.toBlob(
           (blob) => {
             if (blob) {
               // Crear un archivo a partir del blob
-              const file = new File([blob], fileName, { type: "image/jpeg" })
-              const imageUrl = URL.createObjectURL(blob)
-              setWine(prev => ({ 
-                ...prev, 
+              const file = new File([blob], fileName, { type: "image/jpeg" });
+              const imageUrl = URL.createObjectURL(blob);
+              setWine((prev) => ({
+                ...prev,
                 image: fileName,
                 imageFile: file,
-                imagePreview: imageUrl
-              }))
-              closeCamera()
+                imagePreview: imageUrl,
+              }));
+              closeCamera();
             }
           },
           "image/jpeg",
-          0.8,
-        )
+          0.8
+        );
       }
     }
-  }
+  };
 
   const removeImage = () => {
-    if (wine.imagePreview?.startsWith('blob:')) {
-      URL.revokeObjectURL(wine.imagePreview)
+    if (wine.imagePreview?.startsWith("blob:")) {
+      URL.revokeObjectURL(wine.imagePreview);
     }
-    setWine(prev => ({ 
-      ...prev, 
+    setWine((prev) => ({
+      ...prev,
       image: "",
       imageFile: undefined,
-      imagePreview: undefined
-    }))
+      imagePreview: undefined,
+    }));
     if (fileInputRef.current) {
-      fileInputRef.current.value = ""
+      fileInputRef.current.value = "";
     }
-  }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
+    e.preventDefault();
+    setIsLoading(true);
 
     try {
       if (!user) {
-        throw new Error("Usuario no encontrado")
+        throw new Error("Usuario no encontrado");
       }
 
       // Validar campos requeridos
       if (!wine.name || !wine.type || !wine.rating) {
-        throw new Error("Por favor completa todos los campos requeridos")
+        throw new Error("Por favor completa todos los campos requeridos");
       }
 
       const wineData: AddWineFormData = {
@@ -185,94 +209,95 @@ export default function AddWine() {
         region: wine.region || "",
         vintage: wine.vintage || "",
         price: wine.price || "",
-        winery: wine.winery || ""
-      }
+        winery: wine.winery || "",
+      };
 
-      await addWineRepository(wineData)
-      await refreshWines()
-      
+      await addWineRepository(wineData);
+      await refreshWines();
+
       toast({
         title: "¡Vino agregado!",
         description: "El vino ha sido agregado exitosamente a tu colección.",
         variant: "success",
-      })
+      });
 
       setTimeout(() => {
-        router.push("/dashboard")
-      }, 1000)
+        router.push("/dashboard");
+      }, 1000);
     } catch (error) {
-      console.error("Error al guardar el vino:", error)
+      console.error("Error al guardar el vino:", error);
       toast({
         title: "Error",
-        description: "Hubo un error al guardar el vino. Por favor intenta nuevamente.",
+        description:
+          "Hubo un error al guardar el vino. Por favor intenta nuevamente.",
         variant: "destructive",
-      })
+      });
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
-
-  const handleRatingChange = (value: string) => {
+  };
+  const handleRatingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
     if (value === "") {
-      setWine(prev => ({ ...prev, rating: 0 }))
-      return
+      setWine((prev) => ({ ...prev, rating: "" }));
+      return;
     }
 
     // Validar el formato del número (permitir números enteros y decimales hasta 1 decimal)
-    const regex = /^\d*\.?\d{0,1}$/
+    const regex = /^\d*\.?\d{0,1}$/;
     if (regex.test(value)) {
-      const numValue = parseFloat(value)
+      const numValue = parseFloat(value);
       if (!isNaN(numValue) && numValue >= 0 && numValue <= 10) {
-        setWine(prev => ({ ...prev, rating: numValue }))
+        setWine((prev) => ({ ...prev, rating: value }));
       }
     }
-  }
+  };
 
   const handleWineTypeChange = (type: WineTypeKey) => {
-    setWine(prev => ({ ...prev, type, grapes: [] }))
-  }
+    setWine((prev) => ({ ...prev, type, grapes: [] }));
+  };
 
   const handleAddGrape = (grape: string) => {
     if (grape === "custom") {
-      setShowCustomGrapeInput(true)
-      return
+      setShowCustomGrapeInput(true);
+      return;
     }
-    
+
     if (!wine.grapes?.includes(grape)) {
-      setWine(prev => ({ 
-        ...prev, 
-        grapes: [...(prev.grapes || []), grape]
-      }))
+      setWine((prev) => ({
+        ...prev,
+        grapes: [...(prev.grapes || []), grape],
+      }));
     }
-  }
+  };
 
   const handleAddCustomGrape = () => {
     if (customGrape.trim() && !wine.grapes?.includes(customGrape.trim())) {
-      setWine(prev => ({
+      setWine((prev) => ({
         ...prev,
-        grapes: [...(prev.grapes || []), customGrape.trim()]
-      }))
-      setCustomGrape("")
-      setShowCustomGrapeInput(false)
+        grapes: [...(prev.grapes || []), customGrape.trim()],
+      }));
+      setCustomGrape("");
+      setShowCustomGrapeInput(false);
     }
-  }
+  };
 
   const handleCustomGrapeKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
-      e.preventDefault()
-      handleAddCustomGrape()
+      e.preventDefault();
+      handleAddCustomGrape();
     }
-  }
+  };
 
   const handleRemoveGrape = (grape: string) => {
-    setWine(prev => ({
+    setWine((prev) => ({
       ...prev,
-      grapes: prev.grapes?.filter(g => g !== grape) || []
-    }))
-  }
+      grapes: prev.grapes?.filter((g) => g !== grape) || [],
+    }));
+  };
 
   // Detectar si es un dispositivo móvil
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 768
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
 
   return (
     <>
@@ -280,9 +305,12 @@ export default function AddWine() {
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Card className="dark:bg-gray-800 dark:border-gray-700">
             <CardHeader>
-              <CardTitle className="dark:text-white">Información del Vino</CardTitle>
+              <CardTitle className="dark:text-white">
+                Información del Vino
+              </CardTitle>
               <CardDescription className="dark:text-gray-400">
-                Completa los detalles de tu nuevo vino para agregarlo a tu colección
+                Completa los detalles de tu nuevo vino para agregarlo a tu
+                colección
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -320,9 +348,14 @@ export default function AddWine() {
                           <div className="flex flex-col items-center justify-center pt-5 pb-6">
                             <Upload className="w-8 h-8 mb-4 text-gray-500 dark:text-gray-400" />
                             <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-                              <span className="font-semibold">Haz clic para subir</span> o arrastra y suelta
+                              <span className="font-semibold">
+                                Haz clic para subir
+                              </span>{" "}
+                              o arrastra y suelta
                             </p>
-                            <p className="text-xs text-gray-500 dark:text-gray-400">PNG, JPG o JPEG (MAX. 10MB)</p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                              PNG, JPG o JPEG (MAX. 10MB)
+                            </p>
                           </div>
                           <input
                             ref={fileInputRef}
@@ -360,7 +393,9 @@ export default function AddWine() {
                   <Input
                     id="name"
                     value={wine.name}
-                    onChange={(e) => setWine(prev => ({ ...prev, name: e.target.value }))}
+                    onChange={(e) =>
+                      setWine((prev) => ({ ...prev, name: e.target.value }))
+                    }
                     placeholder="Ej: Catena Zapata Malbec"
                     required
                     className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
@@ -372,15 +407,19 @@ export default function AddWine() {
                   <Label htmlFor="type" className="dark:text-white">
                     Tipo de Vino *
                   </Label>
-                  <Select required value={wine.type} onValueChange={handleWineTypeChange}>
+                  <Select
+                    required
+                    value={wine.type}
+                    onValueChange={handleWineTypeChange}
+                  >
                     <SelectTrigger className="dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                       <SelectValue placeholder="Selecciona el tipo de vino" />
                     </SelectTrigger>
                     <SelectContent className="dark:bg-gray-700 dark:border-gray-600">
                       {Object.entries(WINE_TYPES).map(([key, value]) => (
-                        <SelectItem 
-                          key={key} 
-                          value={key} 
+                        <SelectItem
+                          key={key}
+                          value={key}
                           className="dark:text-white dark:focus:bg-gray-600"
                         >
                           {value.icon} {value.name}
@@ -399,7 +438,11 @@ export default function AddWine() {
                     {wine.grapes && wine.grapes.length > 0 && (
                       <div className="flex flex-wrap gap-2">
                         {wine.grapes.map((grape) => (
-                          <Badge key={grape} variant="secondary" className="flex items-center gap-1">
+                          <Badge
+                            key={grape}
+                            variant="secondary"
+                            className="flex items-center gap-1"
+                          >
                             {grape}
                             <button
                               type="button"
@@ -422,19 +465,19 @@ export default function AddWine() {
                           placeholder="Ingresa el nombre de la cepa"
                           className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                         />
-                        <Button 
-                          type="button" 
+                        <Button
+                          type="button"
                           onClick={handleAddCustomGrape}
                           disabled={!customGrape.trim()}
                           size="icon"
                         >
                           <Plus className="h-4 w-4" />
                         </Button>
-                        <Button 
-                          type="button" 
+                        <Button
+                          type="button"
                           onClick={() => {
-                            setShowCustomGrapeInput(false)
-                            setCustomGrape("")
+                            setShowCustomGrapeInput(false);
+                            setCustomGrape("");
                           }}
                           variant="outline"
                           size="icon"
@@ -449,28 +492,29 @@ export default function AddWine() {
                         disabled={(wine.grapes?.length || 0) >= 4 || !wine.type}
                       >
                         <SelectTrigger className="dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                          <SelectValue 
+                          <SelectValue
                             placeholder={
-                              !wine.type 
-                                ? "Selecciona primero el tipo de vino" 
-                                : (wine.grapes?.length || 0) >= 4 
-                                  ? "Máximo 4 cepas" 
-                                  : "Agregar cepa"
-                            } 
+                              !wine.type
+                                ? "Selecciona primero el tipo de vino"
+                                : (wine.grapes?.length || 0) >= 4
+                                ? "Máximo 4 cepas"
+                                : "Agregar cepa"
+                            }
                           />
                         </SelectTrigger>
                         <SelectContent className="dark:bg-gray-700 dark:border-gray-600">
-                          {wine.type && WINE_TYPES[wine.type].grapes
-                            .filter(grape => !wine.grapes?.includes(grape))
-                            .map((grape) => (
-                              <SelectItem
-                                key={grape}
-                                value={grape}
-                                className="dark:text-white dark:focus:bg-gray-600"
-                              >
-                                {grape}
-                              </SelectItem>
-                            ))}
+                          {wine.type &&
+                            WINE_TYPES[wine.type].grapes
+                              .filter((grape) => !wine.grapes?.includes(grape))
+                              .map((grape) => (
+                                <SelectItem
+                                  key={grape}
+                                  value={grape}
+                                  className="dark:text-white dark:focus:bg-gray-600"
+                                >
+                                  {grape}
+                                </SelectItem>
+                              ))}
                           <SelectItem
                             value="custom"
                             className="dark:text-white dark:focus:bg-gray-600"
@@ -483,7 +527,8 @@ export default function AddWine() {
                   </div>
                   {wine.type && (
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                      Cepas comunes para {WINE_TYPES[wine.type].name.toLowerCase()}
+                      Cepas comunes para{" "}
+                      {WINE_TYPES[wine.type].name.toLowerCase()}
                     </p>
                   )}
                 </div>
@@ -496,7 +541,9 @@ export default function AddWine() {
                   <Input
                     id="region"
                     value={wine.region}
-                    onChange={(e) => setWine(prev => ({ ...prev, region: e.target.value }))}
+                    onChange={(e) =>
+                      setWine((prev) => ({ ...prev, region: e.target.value }))
+                    }
                     placeholder="Ej: Mendoza, Argentina"
                     className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                   />
@@ -510,7 +557,9 @@ export default function AddWine() {
                   <Input
                     id="winery"
                     value={wine.winery}
-                    onChange={(e) => setWine(prev => ({ ...prev, winery: e.target.value }))}
+                    onChange={(e) =>
+                      setWine((prev) => ({ ...prev, winery: e.target.value }))
+                    }
                     placeholder="Ej: Catena Zapata"
                     className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                   />
@@ -524,7 +573,9 @@ export default function AddWine() {
                   <Input
                     id="vintage"
                     value={wine.vintage}
-                    onChange={(e) => setWine(prev => ({ ...prev, vintage: e.target.value }))}
+                    onChange={(e) =>
+                      setWine((prev) => ({ ...prev, vintage: e.target.value }))
+                    }
                     placeholder="Ej: 2021"
                     className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                   />
@@ -538,7 +589,9 @@ export default function AddWine() {
                   <Input
                     id="price"
                     value={wine.price}
-                    onChange={(e) => setWine(prev => ({ ...prev, price: e.target.value }))}
+                    onChange={(e) =>
+                      setWine((prev) => ({ ...prev, price: e.target.value }))
+                    }
                     placeholder="Ej: $5000"
                     className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                   />
@@ -552,7 +605,7 @@ export default function AddWine() {
                       <Input
                         type="text"
                         value={wine.rating || ""}
-                        onChange={(e) => handleRatingChange(e.target.value)}
+                        onChange={(e) => handleRatingChange(e)}
                         placeholder="8.5"
                         className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                         required
@@ -580,7 +633,12 @@ export default function AddWine() {
                   <Textarea
                     id="description"
                     value={wine.description}
-                    onChange={(e) => setWine(prev => ({ ...prev, description: e.target.value }))}
+                    onChange={(e) =>
+                      setWine((prev) => ({
+                        ...prev,
+                        description: e.target.value,
+                      }))
+                    }
                     placeholder="Describe las características del vino, notas de cata, maridajes, etc."
                     className="min-h-[100px] dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                   />
@@ -600,7 +658,7 @@ export default function AddWine() {
                   <Button
                     type="submit"
                     className="flex-1"
-                    disabled={isLoading || !wine.rating || wine.rating <= 0}
+                    disabled={isLoading || !wine.rating || wine.rating === ""}
                   >
                     {isLoading ? "Guardando..." : "Guardar Vino"}
                   </Button>
@@ -619,13 +677,20 @@ export default function AddWine() {
                 <span>Tomar Foto</span>
               </DialogTitle>
               <DialogDescription className="dark:text-gray-400">
-                Posiciona la botella en el centro y toca el botón para capturar la foto.
+                Posiciona la botella en el centro y toca el botón para capturar
+                la foto.
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4">
               <div className="relative bg-black rounded-lg overflow-hidden">
-                <video ref={videoRef} className="w-full h-64 object-cover" autoPlay playsInline muted />
+                <video
+                  ref={videoRef}
+                  className="w-full h-64 object-cover"
+                  autoPlay
+                  playsInline
+                  muted
+                />
 
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                   <div className="border-2 border-white border-dashed rounded-lg w-48 h-48 opacity-50"></div>
@@ -644,7 +709,11 @@ export default function AddWine() {
                   <X className="h-4 w-4 mr-2" />
                   Cancelar
                 </Button>
-                <Button type="button" onClick={capturePhoto} className="flex-1 bg-purple-600 hover:bg-purple-700">
+                <Button
+                  type="button"
+                  onClick={capturePhoto}
+                  className="flex-1 bg-purple-600 hover:bg-purple-700"
+                >
                   <Camera className="h-4 w-4 mr-2" />
                   Capturar
                 </Button>
@@ -655,5 +724,5 @@ export default function AddWine() {
       </div>
       <Toaster />
     </>
-  )
+  );
 }
