@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/components/auth-provider";
 import { AppProvider } from "@/context/AppContext";
 import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -21,7 +22,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es" suppressHydrationWarning>
-      <body className={inter.className}>
+      <body className={`${inter.className} flex flex-col min-h-screen`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -31,7 +32,8 @@ export default function RootLayout({
           <AppProvider>
             <AuthProvider>
               <Header />
-              {children}
+              <main className="flex-1">{children}</main>
+              <Footer />
             </AuthProvider>
           </AppProvider>
         </ThemeProvider>
