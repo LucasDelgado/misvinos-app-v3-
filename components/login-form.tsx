@@ -130,7 +130,7 @@ export function LoginForm() {
                   disabled={isLoading}
                 >
                   <Facebook className="mr-3 h-5 w-5" />
-                  Continuar con Facebook
+                  Continuar con Facebook (próximamente)
                 </Button> */}
               </div>
             </TabsContent>
