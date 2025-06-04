@@ -123,6 +123,15 @@ export function LoginForm() {
                   <Chrome className="mr-3 h-5 w-5" />
                   Continuar con Google
                 </Button>
+                {/* <Button
+                  type="button"
+                  className="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-900/20 dark:hover:bg-indigo-900/30 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 h-12 text-base font-medium"
+                  onClick={() => handleSocialLogin("facebook")}
+                  disabled={isLoading}
+                >
+                  <Facebook className="mr-3 h-5 w-5" />
+                  Continuar con Facebook
+                </Button> */}
               </div>
             </TabsContent>
 
