@@ -101,7 +101,7 @@ export function LoginForm() {
                   <span>Redes Sociales</span>
                 </div>
               </TabsTrigger>
-              <TabsTrigger
+              {/* <TabsTrigger
                 value="email"
                 className="flex-1 px-0 pb-4 font-medium text-sm text-gray-500 dark:text-gray-400 rounded-none border-0 bg-transparent data-[state=active]:bg-transparent data-[state=active]:text-purple-600 dark:data-[state=active]:text-purple-400 data-[state=active]:border-b-2 data-[state=active]:border-purple-500 hover:text-purple-600 dark:hover:text-purple-400 transition-colors"
               >
@@ -109,7 +109,7 @@ export function LoginForm() {
                   <Mail className="h-4 w-4" />
                   <span>Email</span>
                 </div>
-              </TabsTrigger>
+              </TabsTrigger> */}
             </TabsList>
 
             <TabsContent value="social" className="space-y-4 pt-4">
@@ -135,7 +135,7 @@ export function LoginForm() {
               </div>
             </TabsContent>
 
-            <TabsContent value="email" className="pt-4">
+            {/* <TabsContent value="email" className="pt-4">
               <form onSubmit={handleAuth} className="space-y-4">
                 {status === "success" && (
                   <Alert className="bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-900">
@@ -181,7 +181,7 @@ export function LoginForm() {
                   {isLoading ? "Enviando enlace..." : "Enviar enlace de acceso"}
                 </Button>
               </form>
-            </TabsContent>
+            </TabsContent> */}
           </Tabs>
         </CardContent>
       </Card>
