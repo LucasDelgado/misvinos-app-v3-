@@ -12,6 +12,7 @@ export interface Wine {
   vintage: string;
   price: string;
   winery: string;
+  audio: string;
 }
 
 export interface AddWineFormData {
@@ -29,6 +30,8 @@ export interface AddWineFormData {
   winery: string;
   imageFile?: File;
   imagePreview?: string;
+  audioFile?: File;
+  audio?: string;
 }
 
 export type NewWine = Omit<Wine, "id">;

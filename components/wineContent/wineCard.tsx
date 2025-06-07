@@ -1,18 +1,26 @@
 /* eslint-disable @next/next/no-img-element */
 import { Calendar, MapPin, Star } from "lucide-react";
+
 import Link from "next/link";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../ui/card";
 import { Badge } from "../ui/badge";
 import { Wine } from "@/types/wine";
 
 export const WineCard = ({ wine }: { wine: Wine }) => {
-    return (
-    <Link href={`/dashboard/wine/${wine.id}`}>
+  const wineName = wine.name.toLowerCase().replace(/ /g, "-");
+  return (
+    <Link href={`/dashboard/wine/${wine.id}-${wineName}`}>
       <Card className="overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer transform hover:scale-[1.02] dark:bg-gray-800 dark:border-gray-700">
-        <div className="h-64 relative bg-gray-100 dark:bg-gray-700 overflow-hidden flex items-center justify-center p-4">
-          <img 
-            src={wine.image || "/image.png"} 
-            alt={wine.name} 
+        <div className="h-80 relative bg-gray-100 dark:bg-gray-700 overflow-hidden flex items-center justify-center p-4">
+          <img
+            src={wine.image || "/image2.png"}
+            alt={wine.name}
             className="max-h-full max-w-full object-contain"
             loading="lazy"
           />
@@ -20,46 +28,56 @@ export const WineCard = ({ wine }: { wine: Wine }) => {
         <CardHeader>
           <div className="flex justify-between items-start">
             <div>
-              <CardTitle className="text-lg dark:text-white hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+              <CardTitle className="text-lg dark:text-white hover:text-purple-600 dark:hover:text-purple-400 transition-colors mb-2">
                 {wine.name}
               </CardTitle>
               <CardDescription className="flex items-center mt-1 dark:text-gray-400">
-                <MapPin className="h-3 w-3 mr-1" />
-                {wine.region}
+                <div className="flex flex-wrap gap-2">
+                  {wine.grapes.map((grape) => (
+                    <Badge
+                      key={grape}
+                      variant="secondary"
+                      className="text-sm py-1 px-2"
+                    >
+                      {grape}
+                    </Badge>
+                  ))}
+                </div>
               </CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
-            <div>
-              <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Cepas</p>
-              <div className="flex flex-wrap gap-2">
-                {wine.grapes.map((grape) => (
-                  <Badge key={grape} variant="secondary" className="text-sm py-1 px-2">
-                    {grape}
-                  </Badge>
-                ))}
+            {wine.region ? (
+              <div>
+                <MapPin className="h-3 w-3 mr-1" />
+                {wine.region}
               </div>
-            </div>
+            ) : null}
 
             <div className="flex items-center space-x-1">
               <Star className="h-4 w-4 fill-yellow-400/50 text-yellow-400 relative -top-[2px]" />
               <span className="text-sm text-gray-600 dark:text-gray-400 ml-2">
                 {wine.rating}
-                <span className="text-[11px] text-gray-400 dark:text-gray-500 text-bottom relative left-[2px]">/10</span>
+                <span className="text-[11px] text-gray-400 dark:text-gray-500 text-bottom relative left-[2px]">
+                  /10
+                </span>
               </span>
             </div>
 
-            <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">{wine.description}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+              {wine.description}
+            </p>
 
             <div className="flex items-center text-xs text-gray-500 dark:text-gray-500">
               <Calendar className="h-3 w-3 mr-1" />
-              Agregado el {new Date(wine.date_added).toLocaleDateString("es-ES")}
+              Agregado el{" "}
+              {new Date(wine.date_added).toLocaleDateString("es-ES")}
             </div>
           </div>
         </CardContent>
       </Card>
     </Link>
-  )
-}
+  );
+};

@@ -40,6 +40,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { Toaster } from "@/components/ui/toaster";
 import { useAuth } from "@/hooks/useAuth";
 import { useApp } from "@/context/AppContext";
+import { AudioBox } from "@/components/audioBox";
 
 export default function AddWine() {
   const router = useRouter();
@@ -70,6 +71,7 @@ export default function AddWine() {
     vintage: "",
     price: "",
     winery: "",
+    audio: "",
   });
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -210,6 +212,8 @@ export default function AddWine() {
         vintage: wine.vintage || "",
         price: wine.price || "",
         winery: wine.winery || "",
+        audioFile: wine.audioFile || undefined,
+        audio: wine.audio || "",
       };
 
       await addWineRepository(wineData);
@@ -305,12 +309,9 @@ export default function AddWine() {
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Card className="dark:bg-gray-800 dark:border-gray-700">
             <CardHeader>
-              <CardTitle className="dark:text-white">
-                Información del Vino
-              </CardTitle>
+              <CardTitle className="dark:text-white">Nuevo Vino</CardTitle>
               <CardDescription className="dark:text-gray-400">
-                Completa los detalles de tu nuevo vino para agregarlo a tu
-                colección
+                Completa los detalles para agregarlo a tu colección.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -349,9 +350,9 @@ export default function AddWine() {
                             <Upload className="w-8 h-8 mb-4 text-gray-500 dark:text-gray-400" />
                             <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
                               <span className="font-semibold">
-                                Haz clic para subir
+                                Haz click para subir
                               </span>{" "}
-                              o arrastra y suelta
+                              o arrastrá y soltá
                             </p>
                             <p className="text-xs text-gray-500 dark:text-gray-400">
                               PNG, JPG o JPEG (MAX. 10MB)
@@ -374,9 +375,9 @@ export default function AddWine() {
                             type="button"
                             variant="outline"
                             onClick={openCamera}
-                            className="flex items-center space-x-2 dark:border-gray-600 dark:text-gray-300"
+                            className="flex items-center space-x-2 bg-[#8f4acd]/20 hover:bg-[#8f4acd]/30 dark:text-white border border-[#ab86ff]/50 p-5"
                           >
-                            <Camera className="h-4 w-4" />
+                            <Camera className="h-6 w-6" />
                             <span>Tomar foto con cámara</span>
                           </Button>
                         </div>
@@ -625,6 +626,22 @@ export default function AddWine() {
                   </div>
                 </div>
 
+                {/* Audio */}
+                <div className="space-y-2">
+                  <Label htmlFor="audio" className="dark:text-white">
+                    Audio
+                  </Label>
+                  <AudioBox
+                    setAudio={(audio) =>
+                      setWine((prev) => ({
+                        ...prev,
+                        audio: audio?.name || "",
+                        audioFile: audio || undefined,
+                      }))
+                    }
+                  />
+                </div>
+
                 {/* Descripción */}
                 <div className="space-y-2">
                   <Label htmlFor="description" className="dark:text-white">
@@ -658,7 +675,15 @@ export default function AddWine() {
                   <Button
                     type="submit"
                     className="flex-1"
-                    disabled={isLoading || !wine.rating || wine.rating === ""}
+                    disabled={
+                      isLoading ||
+                      !wine.rating ||
+                      wine.rating === "" ||
+                      !wine.name ||
+                      !wine.type ||
+                      !wine.grapes ||
+                      wine.grapes.length === 0
+                    }
                   >
                     {isLoading ? "Guardando..." : "Guardar Vino"}
                   </Button>

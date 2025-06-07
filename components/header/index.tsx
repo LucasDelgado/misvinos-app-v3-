@@ -1,34 +1,30 @@
-'use client'
+"use client";
 
-import {
-    Wine,
-    LogOut,
-    Settings,
-  } from "lucide-react"
+import { Wine, LogOut, Settings } from "lucide-react";
 import { ThemeToggle } from "../theme-toggle";
 import { Button } from "../ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ConfigModal } from "./configModal";
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import * as Portal from '@radix-ui/react-portal';
+import * as Portal from "@radix-ui/react-portal";
 
 export const Header = () => {
   const { user, signOut, isAuthenticated } = useAuth();
-  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false)
-  const [isOpen, setIsOpen] = useState(false)
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 });
   const router = useRouter();
 
-  const userName = user?.email?.split('@')[0] || 'Usuario';
+  const userName = user?.email?.split("@")[0] || "Usuario";
 
   const handleTitleClick = () => {
     if (isAuthenticated) {
-      router.push('/dashboard');
+      router.push("/dashboard");
     }
   };
 
@@ -37,7 +33,7 @@ export const Header = () => {
       const rect = buttonRef.current.getBoundingClientRect();
       setMenuPosition({
         top: rect.bottom + 8,
-        right: window.innerWidth - rect.right
+        right: window.innerWidth - rect.right,
       });
     }
   }, [isOpen]);
@@ -58,17 +54,17 @@ export const Header = () => {
 
     // Manejar tecla ESC
     const handleEscKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isOpen) {
+      if (event.key === "Escape" && isOpen) {
         setIsOpen(false);
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscKey);
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscKey);
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscKey);
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscKey);
     };
   }, [isOpen]);
 
@@ -90,14 +86,16 @@ export const Header = () => {
       <header className="bg-white dark:bg-gray-800 shadow-sm border-b dark:border-gray-700 transition-colors fixed top-0 left-0 right-0 z-50 w-full">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div 
-              className="flex items-center space-x-3 cursor-pointer" 
+            <div
+              className="flex items-center space-x-3 cursor-pointer"
               onClick={handleTitleClick}
             >
               <div className="bg-purple-600 p-2 rounded-lg">
                 <Wine className="h-6 w-6 text-white" />
               </div>
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white">MisVinos</h1>
+              <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                MisVinos
+              </h1>
             </div>
 
             <div className="flex items-center space-x-4">
@@ -113,9 +111,12 @@ export const Header = () => {
                     onClick={() => setIsOpen(!isOpen)}
                   >
                     <Avatar className="h-8 w-8">
-                      <AvatarImage src="/image.png?height=32&width=32" alt={userName} />
+                      <AvatarImage
+                        src="/profile-default.png?height=32&width=32"
+                        alt={userName}
+                      />
                       <AvatarFallback className="dark:bg-gray-700 dark:text-white">
-                        {user?.email?.substring(0, 2).toUpperCase() || 'U'}
+                        {user?.email?.substring(0, 2).toUpperCase() || "U"}
                       </AvatarFallback>
                     </Avatar>
                   </Button>
@@ -130,7 +131,7 @@ export const Header = () => {
                           exit={{ opacity: 0, scale: 0.95, y: -10 }}
                           transition={{ duration: 0.15, ease: "easeOut" }}
                           style={{
-                            position: 'fixed',
+                            position: "fixed",
                             top: menuPosition.top,
                             right: menuPosition.right,
                             zIndex: 1000,
@@ -138,7 +139,9 @@ export const Header = () => {
                           className="w-56 p-2 bg-white dark:bg-gray-800 rounded-md shadow-lg border dark:border-gray-700"
                         >
                           <div className="flex flex-col space-y-1 px-2 py-1.5">
-                            <p className="text-xs text-muted-foreground">{user?.email}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {user?.email}
+                            </p>
                           </div>
                           <div className="h-px bg-gray-200 dark:bg-gray-700 my-1" />
                           {menuItems.map((item, index) => (
@@ -170,7 +173,10 @@ export const Header = () => {
           </div>
         </div>
       </header>
-      <ConfigModal isSettingsModalOpen={isSettingsModalOpen} setIsSettingsModalOpen={setIsSettingsModalOpen} />
+      <ConfigModal
+        isSettingsModalOpen={isSettingsModalOpen}
+        setIsSettingsModalOpen={setIsSettingsModalOpen}
+      />
     </>
-  )
+  );
 };

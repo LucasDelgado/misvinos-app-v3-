@@ -19,9 +19,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Star, Upload } from "lucide-react";
+import { Star, Upload, Plus, X } from "lucide-react";
 import { WINE_TYPES } from "@/types/wine";
 import { motion, AnimatePresence } from "framer-motion";
+import { Badge } from "@/components/ui/badge";
 
 interface EditModalProps {
   isOpen: boolean;
@@ -37,6 +38,8 @@ export const EditModal = ({
   onSave,
 }: EditModalProps) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [showCustomGrapeInput, setShowCustomGrapeInput] = useState(false);
+  const [customGrape, setCustomGrape] = useState("");
   const [editForm, setEditForm] = useState({
     ...wine,
     name: wine?.name || "",
@@ -103,6 +106,45 @@ export const EditModal = ({
     }
   };
 
+  const handleAddGrape = (grape: string) => {
+    if (grape === "custom") {
+      setShowCustomGrapeInput(true);
+      return;
+    }
+
+    if (!editForm.grapes?.includes(grape)) {
+      setEditForm((prev) => ({
+        ...prev,
+        grapes: [...(prev.grapes || []), grape],
+      }));
+    }
+  };
+
+  const handleAddCustomGrape = () => {
+    if (customGrape.trim() && !editForm.grapes?.includes(customGrape.trim())) {
+      setEditForm((prev) => ({
+        ...prev,
+        grapes: [...(prev.grapes || []), customGrape.trim()],
+      }));
+      setCustomGrape("");
+      setShowCustomGrapeInput(false);
+    }
+  };
+
+  const handleCustomGrapeKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleAddCustomGrape();
+    }
+  };
+
+  const handleRemoveGrape = (grape: string) => {
+    setEditForm((prev) => ({
+      ...prev,
+      grapes: prev.grapes?.filter((g) => g !== grape) || [],
+    }));
+  };
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -127,7 +169,7 @@ export const EditModal = ({
               </div>
 
               <div className="flex-1 overflow-y-auto px-6 py-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent">
-                <form onSubmit={handleEditSubmit} className="space-y-4">
+                <form onSubmit={handleEditSubmit} className="space-y-6">
                   {/* Imagen */}
                   <div className="space-y-2">
                     <Label htmlFor="edit-image" className="dark:text-white">
@@ -140,7 +182,7 @@ export const EditModal = ({
                       >
                         {editImagePreview ? (
                           <img
-                            src={editImagePreview || "/image.png"}
+                            src={editImagePreview || "/image2.png"}
                             alt="Preview"
                             className="w-full h-full object-contain rounded-lg"
                           />
@@ -166,38 +208,38 @@ export const EditModal = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Nombre */}
-                    <div className="space-y-2">
-                      <Label htmlFor="edit-name" className="dark:text-white">
-                        Nombre del Vino *
-                      </Label>
-                      <Input
-                        id="edit-name"
-                        value={editForm.name}
-                        onChange={(e) =>
-                          setEditForm({ ...editForm, name: e.target.value })
-                        }
-                        className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                        required
-                      />
-                    </div>
+                  {/* Nombre */}
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-name" className="dark:text-white">
+                      Nombre del Vino *
+                    </Label>
+                    <Input
+                      id="edit-name"
+                      value={editForm.name}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, name: e.target.value })
+                      }
+                      className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                      required
+                    />
+                  </div>
 
-                    {/* Bodega */}
-                    <div className="space-y-2">
-                      <Label htmlFor="edit-winery" className="dark:text-white">
-                        Bodega
-                      </Label>
-                      <Input
-                        id="edit-winery"
-                        value={editForm.winery}
-                        onChange={(e) =>
-                          setEditForm({ ...editForm, winery: e.target.value })
-                        }
-                        className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                      />
-                    </div>
+                  {/* Bodega */}
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-winery" className="dark:text-white">
+                      Bodega
+                    </Label>
+                    <Input
+                      id="edit-winery"
+                      value={editForm.winery}
+                      onChange={(e) =>
+                        setEditForm({ ...editForm, winery: e.target.value })
+                      }
+                      className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                    />
+                  </div>
 
+                  <div className="grid grid-cols-2 sm:grid-cols-2 gap-4">
                     {/* Tipo de Vino */}
                     <div className="space-y-2">
                       <Label htmlFor="edit-type" className="dark:text-white">
@@ -205,8 +247,19 @@ export const EditModal = ({
                       </Label>
                       <Select
                         value={editForm.type}
-                        onValueChange={(value: "tinto" | "blanco") =>
-                          setEditForm({ ...editForm, type: value })
+                        onValueChange={(
+                          value:
+                            | "tinto"
+                            | "blanco"
+                            | "rosado"
+                            | "espumoso"
+                            | "dulce"
+                        ) =>
+                          setEditForm((prev) => ({
+                            ...prev,
+                            type: value,
+                            grapes: [],
+                          }))
                         }
                       >
                         <SelectTrigger className="dark:bg-gray-700 dark:border-gray-600 dark:text-white">
@@ -224,6 +277,115 @@ export const EditModal = ({
                           ))}
                         </SelectContent>
                       </Select>
+                    </div>
+
+                    {/* Cepas */}
+                    <div className="space-y-2 col-span-2">
+                      <Label htmlFor="grape" className="dark:text-white">
+                        Cepas
+                      </Label>
+                      <div className="space-y-4">
+                        {editForm.grapes && editForm.grapes.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {editForm.grapes.map((grape) => (
+                              <Badge
+                                key={grape}
+                                variant="secondary"
+                                className="flex items-center gap-1"
+                              >
+                                {grape}
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemoveGrape(grape)}
+                                  className="ml-1 hover:text-red-500 transition-colors"
+                                >
+                                  <X className="h-3 w-3" />
+                                </button>
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+
+                        {showCustomGrapeInput ? (
+                          <div className="flex gap-2">
+                            <Input
+                              value={customGrape}
+                              onChange={(e) => setCustomGrape(e.target.value)}
+                              onKeyDown={handleCustomGrapeKeyDown}
+                              placeholder="Ingresa el nombre de la cepa"
+                              className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            />
+                            <Button
+                              type="button"
+                              onClick={handleAddCustomGrape}
+                              disabled={!customGrape.trim()}
+                              size="icon"
+                            >
+                              <Plus className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              onClick={() => {
+                                setShowCustomGrapeInput(false);
+                                setCustomGrape("");
+                              }}
+                              variant="outline"
+                              size="icon"
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <Select
+                            value=""
+                            onValueChange={handleAddGrape}
+                            disabled={
+                              (editForm.grapes?.length || 0) >= 4 ||
+                              !editForm.type
+                            }
+                          >
+                            <SelectTrigger className="dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                              <SelectValue
+                                placeholder={
+                                  !editForm.type
+                                    ? "Selecciona primero el tipo de vino"
+                                    : (editForm.grapes?.length || 0) >= 4
+                                    ? "Máximo 4 cepas"
+                                    : "Agregar cepa"
+                                }
+                              />
+                            </SelectTrigger>
+                            <SelectContent className="dark:bg-gray-700 dark:border-gray-600">
+                              {editForm.type &&
+                                WINE_TYPES[editForm.type].grapes
+                                  .filter(
+                                    (grape) => !editForm.grapes?.includes(grape)
+                                  )
+                                  .map((grape) => (
+                                    <SelectItem
+                                      key={grape}
+                                      value={grape}
+                                      className="dark:text-white dark:focus:bg-gray-600"
+                                    >
+                                      {grape}
+                                    </SelectItem>
+                                  ))}
+                              <SelectItem
+                                value="custom"
+                                className="dark:text-white dark:focus:bg-gray-600"
+                              >
+                                ✨ Agregar otra cepa...
+                              </SelectItem>
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
+                      {editForm.type && (
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                          Cepas comunes para{" "}
+                          {WINE_TYPES[editForm.type].name.toLowerCase()}
+                        </p>
+                      )}
                     </div>
 
                     {/* Región */}
@@ -276,7 +438,7 @@ export const EditModal = ({
                   {/* Puntuación */}
                   <div className="space-y-2">
                     <Label className="dark:text-white">Puntaje * (0-10)</Label>
-                    <div className="flex flex-col sm:flex-row sm:items-center space-y-4 sm:space-y-0 sm:space-x-4">
+                    <div className="flex flex-col-2 gap-6 items-start sm:flex-row sm:items-center space-y-4 sm:space-y-0 sm:space-x-4">
                       <div className="flex-1">
                         <Input
                           type="text"
@@ -332,7 +494,15 @@ export const EditModal = ({
                 <Button
                   type="submit"
                   onClick={handleEditSubmit}
-                  disabled={isLoading}
+                  disabled={
+                    isLoading ||
+                    !editForm.rating ||
+                    editForm.rating === "" ||
+                    !editForm.name ||
+                    !editForm.type ||
+                    !editForm.grapes ||
+                    editForm.grapes.length === 0
+                  }
                   className="w-full"
                 >
                   {isLoading ? "Guardando..." : "Guardar Cambios"}
