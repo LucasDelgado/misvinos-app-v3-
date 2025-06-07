@@ -5,9 +5,22 @@ export const Footer = () => {
     <footer className="w-full border-t border-gray-200 dark:border-gray-800 mt-auto pb-20">
       <div className="container mx-auto px-4 py-6">
         <div className="flex justify-between items-center">
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            © {currentYear} MisVinos.
-          </p>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              © {currentYear} MisVinos.
+            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              <a href="/tyc" className="hover:underline">
+                Términos y Condiciones
+              </a>
+            </p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              <a href="/privacidad" className="hover:underline">
+                Política de Privacidad
+              </a>
+            </p>
+          </div>
+
           <a
             href="https://lucasdelgado.dev"
             target="_blank"

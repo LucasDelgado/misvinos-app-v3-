@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-const publicRoutes = ["/"];
+const publicRoutes = ["/", "/tyc", "/privacidad"];
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, loading } = useAuth();

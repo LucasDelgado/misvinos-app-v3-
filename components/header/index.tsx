@@ -22,11 +22,8 @@ export const Header = () => {
 
   const userName = user?.email?.split("@")[0] || "Usuario";
 
-  const handleTitleClick = () => {
-    if (isAuthenticated) {
-      router.push("/dashboard");
-    }
-  };
+  const handleTitleClick = () =>
+    router.push(isAuthenticated ? "/dashboard" : "/");
 
   useEffect(() => {
     if (buttonRef.current) {
