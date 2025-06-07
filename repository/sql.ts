@@ -80,7 +80,41 @@ export const getUserWines = async (userId: string): Promise<Wine[]> => {
     throw error;
   }
 
-  return data || [];
+  const wines = data || [];
+
+  const winesWithPrivateUrls = await Promise.all(
+    wines.map(async (wine) => {
+      if (wine.image) {
+        const { data: imageSignedUrlData, error: urlError } =
+          await supabase.storage
+            .from("mis.vinos.bucket")
+            .createSignedUrl(wine.image, 60 * 60);
+        if (urlError) {
+          console.error("Error al obtener la URL firmada:", urlError);
+        }
+        wine = {
+          ...wine,
+          image: imageSignedUrlData?.signedUrl,
+        };
+      }
+      if (wine.audio) {
+        const { data: audioSignedUrlData, error: urlError } =
+          await supabase.storage
+            .from("mis.vinos.bucket")
+            .createSignedUrl(wine.audio, 60 * 60);
+        if (urlError) {
+          console.error("Error al obtener la URL firmada:", urlError);
+        }
+        wine = {
+          ...wine,
+          audio: audioSignedUrlData?.signedUrl,
+        };
+      }
+      return wine;
+    })
+  );
+
+  return winesWithPrivateUrls;
 };
 
 export const updateWineRepository = async (wine: Wine) => {
@@ -135,13 +169,13 @@ export const uploadImageRepository = async (file: File) => {
   }
 
   const fileExt = file.name.split(".").pop();
-  const fileName = `${session.user.id}/${Math.random()
+  const filePath = `${session.user.id}/${Math.random()
     .toString(36)
     .substring(2)}_${Date.now()}.${fileExt}`;
 
   const { error } = await supabase.storage
     .from("mis.vinos.bucket")
-    .upload(fileName, file, {
+    .upload(filePath, file, {
       upsert: true,
       cacheControl: "3600",
     });
@@ -151,12 +185,7 @@ export const uploadImageRepository = async (file: File) => {
     throw error;
   }
 
-  // Obtener la URL pública del archivo
-  const {
-    data: { publicUrl },
-  } = supabase.storage.from("mis.vinos.bucket").getPublicUrl(fileName);
-
-  return publicUrl;
+  return filePath;
 };
 
 export const uploadAudioRepository = async (file: File) => {
@@ -171,13 +200,13 @@ export const uploadAudioRepository = async (file: File) => {
   }
 
   const fileExt = file.name.split(".").pop();
-  const fileName = `${session.user.id}/audios/${Math.random()
+  const filePath = `${session.user.id}/audios/${Math.random()
     .toString(36)
     .substring(2)}_${Date.now()}.${fileExt}`;
 
   const { error } = await supabase.storage
     .from("mis.vinos.bucket")
-    .upload(`${fileName}`, file, {
+    .upload(`${filePath}`, file, {
       upsert: true,
       cacheControl: "3600",
     });
@@ -187,10 +216,5 @@ export const uploadAudioRepository = async (file: File) => {
     throw error;
   }
 
-  // Obtener la URL pública del archivo
-  const {
-    data: { publicUrl },
-  } = supabase.storage.from("mis.vinos.bucket").getPublicUrl(fileName);
-
-  return publicUrl;
+  return filePath;
 };
