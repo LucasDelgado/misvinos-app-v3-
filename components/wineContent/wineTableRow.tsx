@@ -3,18 +3,24 @@ import { Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Badge } from "../ui/badge";
 import { Wine } from "@/types/wine";
+import { useState } from "react";
+import { slugify } from "@/lib/utils";
 
 export const WineTableRow = ({ wine }: { wine: Wine }) => {
   const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleWineClick = (wineId: number) => {
-    const wineName = wine.name.toLowerCase().replace(/ /g, "-");
+    setIsLoading(true);
+    const wineName = slugify(wine.name);
     router.push(`/dashboard/wine/${wineId}-${wineName}`);
   };
 
   return (
     <tr
-      className="hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer"
+      className={`hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer ${
+        isLoading ? "opacity-40" : ""
+      }`}
       onClick={() => handleWineClick(wine.id)}
     >
       <td className="py-4 px-4 hidden md:table-cell sticky left-0 bg-white dark:bg-gray-800 min-w-[100px]">
@@ -27,7 +33,12 @@ export const WineTableRow = ({ wine }: { wine: Wine }) => {
         </div>
       </td>
       <td className="py-4 px-4 min-w-[150px]">
-        <div>
+        <div className="relative">
+          {isLoading && (
+            <div className="absolute inset-0 flex items-center justify-center z-10">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 dark:border-purple-400" />
+            </div>
+          )}
           <p className="font-medium text-gray-900 dark:text-white hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
             {wine.name}
           </p>

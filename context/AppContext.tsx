@@ -9,7 +9,7 @@ import React, {
   useEffect,
 } from "react";
 import { getUserWines } from "@/repository/sql";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/context/AuthContext";
 
 type UserPreferences = {
   statsOpen: boolean;

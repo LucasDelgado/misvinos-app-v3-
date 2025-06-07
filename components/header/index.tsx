@@ -6,8 +6,8 @@ import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ConfigModal } from "./configModal";
 import { useState, useEffect, useRef } from "react";
-import { useAuth } from "@/hooks/useAuth";
-import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import * as Portal from "@radix-ui/react-portal";
 
@@ -19,11 +19,14 @@ export const Header = () => {
   const menuRef = useRef<HTMLDivElement>(null);
   const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 });
   const router = useRouter();
+  const pathname = usePathname();
 
   const userName = user?.email?.split("@")[0] || "Usuario";
 
-  const handleTitleClick = () =>
+  const handleTitleClick = () => {
+    if (pathname === "/dashboard") return;
     router.push(isAuthenticated ? "/dashboard" : "/");
+  };
 
   useEffect(() => {
     if (buttonRef.current) {

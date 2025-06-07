@@ -3,7 +3,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { AuthProvider } from "@/components/auth-provider";
+import { AuthProvider } from "@/context/AuthContext";
 import { AppProvider } from "@/context/AppContext";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
@@ -29,13 +29,13 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <AppProvider>
-            <AuthProvider>
+          <AuthProvider>
+            <AppProvider>
               <Header />
               <main className="flex-1">{children}</main>
               <Footer />
-            </AuthProvider>
-          </AppProvider>
+            </AppProvider>
+          </AuthProvider>
         </ThemeProvider>
         <Analytics />
       </body>

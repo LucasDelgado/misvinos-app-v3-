@@ -5,7 +5,7 @@ import type React from "react";
 
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Edit, Star, Trash2 } from "lucide-react";
+import { ArrowLeft, Edit, Star, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +24,7 @@ import { EditModal } from "./editModal";
 import { Wine } from "@/types/wine";
 import { motion, AnimatePresence } from "framer-motion";
 import { useApp } from "@/context/AppContext";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/context/AuthContext";
 import { updateWineRepository, deleteWineRepository } from "@/repository/sql";
 import { useToast } from "@/components/ui/use-toast";
 import { Toaster } from "@/components/ui/toaster";
@@ -119,7 +119,14 @@ export default function WineDetailPage() {
   return (
     <>
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors mt-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <button
+          onClick={() => router.back()}
+          className="p-4 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors flex items-center gap-1"
+        >
+          <ArrowLeft className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="text-gray-600 dark:text-gray-400">Volver</span>
+        </button>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Imagen del vino */}
             <div className="space-y-6">

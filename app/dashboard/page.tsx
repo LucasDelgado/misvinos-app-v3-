@@ -11,11 +11,13 @@ import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
 import { PWAUpdatePrompt } from "@/components/pwa-update-prompt";
 import { useApp } from "@/context/AppContext";
 import Loading from "./loading";
+import { useState } from "react";
 
 export default function Dashboard() {
   const { wines } = useApp();
+  const [isLoading, setIsLoading] = useState(false);
 
-  if (wines === null) {
+  if (wines === null || isLoading) {
     return <Loading />;
   }
 
@@ -36,7 +38,11 @@ export default function Dashboard() {
       </div>
 
       {/* Botón flotante para mobile */}
-      <Link href="/dashboard/add-wine" className="sm:hidden">
+      <Link
+        href="/dashboard/add-wine"
+        onClick={() => setIsLoading(true)}
+        className="sm:hidden"
+      >
         <Button
           size="lg"
           className="fixed bottom-6 right-6 p-0 h-16 w-16 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 z-50 bg-purple-500/90 hover:bg-purple-600 backdrop-blur-sm"
