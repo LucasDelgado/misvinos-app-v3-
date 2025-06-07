@@ -10,15 +10,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { loginMediaSocialRepository } from "@/repository/sql";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, Wine, Chrome, Twitter } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 export function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
-
+  const { loading } = useAuth();
   const handleSocialLogin = async (
     provider: "google" | "facebook" | "twitter"
   ) => {
@@ -34,6 +35,14 @@ export function LoginForm() {
       setIsLoading(false);
     }
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 dark:border-purple-400" />
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-md">

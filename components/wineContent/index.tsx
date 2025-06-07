@@ -11,7 +11,7 @@ export const WineContent = () => {
     useApp();
 
   // Filtrar vinos por búsqueda y categoría activa
-  const filteredWines = wines.filter((wine: WineType) => {
+  const filteredWines = wines?.filter((wine: WineType) => {
     const matchesSearch =
       wine.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       wine.grapes.some((grape: string) =>
@@ -33,7 +33,7 @@ export const WineContent = () => {
     );
   }
 
-  if (filteredWines.length === 0) {
+  if (filteredWines?.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 px-4">
         <div className="bg-gray-50 dark:bg-gray-800/50 rounded-full p-6 mb-6">
@@ -134,7 +134,8 @@ export const WineContent = () => {
       <div className="space-y-12">
         {wineCategories.map((category) =>
           renderWineGroup(
-            filteredWines.filter((w: WineType) => w.type === category.id),
+            filteredWines?.filter((w: WineType) => w.type === category.id) ||
+              [],
             category.id
           )
         )}
@@ -142,5 +143,5 @@ export const WineContent = () => {
     );
   }
 
-  return renderWineGroup(filteredWines, userPreferences.wineType);
+  return renderWineGroup(filteredWines || [], userPreferences.wineType);
 };

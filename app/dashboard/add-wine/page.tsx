@@ -30,7 +30,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Upload, Star, Camera, X, Plus } from "lucide-react";
+import { Upload, Star, Camera, X, Plus, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +38,7 @@ import { WINE_TYPES, WineTypeKey } from "@/types/wine";
 import { addWineRepository } from "@/repository/sql";
 import { useToast } from "@/components/ui/use-toast";
 import { Toaster } from "@/components/ui/toaster";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/context/AuthContext";
 import { useApp } from "@/context/AppContext";
 import { AudioBox } from "@/components/audioBox";
 
@@ -306,7 +306,14 @@ export default function AddWine() {
   return (
     <>
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors mt-16">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <button
+          onClick={() => router.back()}
+          className="p-4 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors flex items-center gap-1"
+        >
+          <ArrowLeft className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+          <span className="text-gray-600 dark:text-gray-400">Volver</span>
+        </button>
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
           <Card className="dark:bg-gray-800 dark:border-gray-700">
             <CardHeader>
               <CardTitle className="dark:text-white">Nuevo Vino</CardTitle>

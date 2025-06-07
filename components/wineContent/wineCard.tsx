@@ -11,12 +11,31 @@ import {
 } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { Wine } from "@/types/wine";
+import { useState } from "react";
+import { slugify } from "@/lib/utils";
 
 export const WineCard = ({ wine }: { wine: Wine }) => {
-  const wineName = wine.name.toLowerCase().replace(/ /g, "-");
+  const wineName = slugify(wine.name);
+  const [isLoading, setIsLoading] = useState(false);
   return (
-    <Link href={`/dashboard/wine/${wine.id}-${wineName}`}>
-      <Card className="overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer transform hover:scale-[1.02] dark:bg-gray-800 dark:border-gray-700">
+    <Link
+      href={`/dashboard/wine/${wine.id}-${wineName}`}
+      key={wine.id}
+      onClick={() => {
+        setIsLoading(true);
+      }}
+      className="relative"
+    >
+      {isLoading && (
+        <div className="absolute inset-0 flex items-center justify-center z-10">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 dark:border-purple-400" />
+        </div>
+      )}
+      <Card
+        className={`overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer transform hover:scale-[1.02] dark:bg-gray-800 dark:border-gray-700 ${
+          isLoading ? "opacity-40" : ""
+        }`}
+      >
         <div className="h-80 relative bg-gray-100 dark:bg-gray-700 overflow-hidden flex items-center justify-center p-4">
           <img
             src={wine.image || "/image2.png"}

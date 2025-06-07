@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export const Footer = () => {
   const currentYear = new Date().getFullYear();
 
@@ -10,14 +12,14 @@ export const Footer = () => {
               © {currentYear} MisVinos.
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              <a href="/tyc" className="hover:underline">
+              <Link href="/tyc" className="hover:underline">
                 Términos y Condiciones
-              </a>
+              </Link>
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              <a href="/privacidad" className="hover:underline">
+              <Link href="/privacidad" className="hover:underline">
                 Política de Privacidad
-              </a>
+              </Link>
             </p>
           </div>
 
