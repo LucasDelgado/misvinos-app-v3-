@@ -1,22 +1,30 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { Wine } from "lucide-react"
-import Link from "next/link"
-import { BoxCollection } from "@/components/boxCollection"
-import { WineTab } from "@/components/wineTab"
-import { SearchRow } from "@/components/searchRow"
-import { WineContent } from "@/components/wineContent"
-import { PWAInstallPrompt } from "@/components/pwa-install-prompt"
-import { PWAUpdatePrompt } from "@/components/pwa-update-prompt"
+import { Button } from "@/components/ui/button";
+import { Wine } from "lucide-react";
+import Link from "next/link";
+import { BoxCollection } from "@/components/boxCollection";
+import { WineTab } from "@/components/wineTab";
+import { SearchRow } from "@/components/searchRow";
+import { WineContent } from "@/components/wineContent";
+import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
+import { PWAUpdatePrompt } from "@/components/pwa-update-prompt";
+import { useApp } from "@/context/AppContext";
+import Loading from "./loading";
 
 export default function Dashboard() {
+  const { wines } = useApp();
+
+  if (wines === null) {
+    return <Loading />;
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors mt-16 pb-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Stats Cards */}
         <BoxCollection />
-        
+
         {/* Wine Type Tabs */}
         <WineTab />
 
@@ -43,5 +51,5 @@ export default function Dashboard() {
       {/* PWA Update Prompt */}
       <PWAUpdatePrompt />
     </div>
-  )
+  );
 }

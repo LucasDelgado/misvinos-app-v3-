@@ -28,6 +28,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { updateWineRepository, deleteWineRepository } from "@/repository/sql";
 import { useToast } from "@/components/ui/use-toast";
 import { Toaster } from "@/components/ui/toaster";
+import Loading from "../../loading";
 
 export default function WineDetailPage() {
   const router = useRouter();
@@ -36,25 +37,32 @@ export default function WineDetailPage() {
   const { toast } = useToast();
   const { wines, refreshWines } = useApp();
   const wineId = Number.parseInt(params.id as string);
-  const wine = wines.find((w) => w.id === wineId);
+  const wine = wines?.find((w) => w.id === wineId);
 
   // Estados para los modales
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
+  if (wines === null) {
+    return <Loading />;
+  }
+
   if (!wine || !user) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center mt-16">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-            Vino no encontrado
-          </h1>
-          <Link href="/dashboard">
-            <Button>Volver al Dashboard</Button>
-          </Link>
+      <>
+        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center mt-16">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+              Vino no encontrado
+            </h1>
+            <Link href="/dashboard">
+              <Button>Volver al Dashboard</Button>
+            </Link>
+          </div>
         </div>
-      </div>
+        <Toaster />
+      </>
     );
   }
 
@@ -72,7 +80,7 @@ export default function WineDetailPage() {
       });
       setTimeout(() => {
         router.push("/dashboard");
-      }, 2000);
+      }, 1000);
     } catch (error) {
       console.error("Error al eliminar el vino:", error);
       toast({
@@ -117,9 +125,9 @@ export default function WineDetailPage() {
             <div className="space-y-6">
               <div className="aspect-square bg-gray-100 dark:bg-gray-700 rounded-2xl overflow-hidden shadow-lg">
                 <img
-                  src={wine.image || "/image.png"}
+                  src={wine.image || "/image2.png"}
                   alt={wine.name}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                   style={{
                     viewTransitionName: "wine-image",
                   }}
@@ -191,83 +199,106 @@ export default function WineDetailPage() {
                 </div>
               </div>
 
-              {/* Información básica */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Card className="dark:bg-gray-800 dark:border-gray-700">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Cepas
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <div className="flex flex-wrap gap-2">
-                      {wine.grapes.map((grape) => (
-                        <Badge
-                          key={grape}
-                          variant="secondary"
-                          className="text-base"
-                        >
-                          {grape}
-                        </Badge>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card className="dark:bg-gray-800 dark:border-gray-700">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Región
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <p className="text-lg font-semibold dark:text-white">
-                      {wine.region}
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card className="dark:bg-gray-800 dark:border-gray-700">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Añada
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <p className="text-lg font-semibold dark:text-white">
-                      {wine.vintage}
-                    </p>
-                  </CardContent>
-                </Card>
-
-                <Card className="dark:bg-gray-800 dark:border-gray-700">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Precio
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <p className="text-lg font-semibold dark:text-white">
-                      {wine.price}
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Descripción */}
-              <Card className="dark:bg-gray-800 dark:border-gray-700">
-                <CardHeader>
-                  <CardTitle className="dark:text-white">Descripción</CardTitle>
+              <Card className="dark:bg-gray-800 dark:border-gray-700 gap-2">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Cepas
+                  </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-                    {wine.description}
-                  </p>
+                <CardContent className="pt-0">
+                  <div className="flex flex-wrap gap-2">
+                    {wine.grapes.map((grape) => (
+                      <Badge
+                        key={grape}
+                        variant="secondary"
+                        className="text-base"
+                      >
+                        {grape}
+                      </Badge>
+                    ))}
+                  </div>
                 </CardContent>
               </Card>
 
+              {/* Información básica */}
+              <div className="grid grid-cols-2 sm:grid-cols-2 gap-4">
+                {wine.region && (
+                  <Card className="dark:bg-gray-800 dark:border-gray-700">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Región
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-0">
+                      <p className="text-lg font-semibold dark:text-white">
+                        {wine.region}
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {wine.vintage && (
+                  <Card className="dark:bg-gray-800 dark:border-gray-700">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Añada
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-0">
+                      <p className="text-lg font-semibold dark:text-white">
+                        {wine.vintage}
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {wine.price && (
+                  <Card className="dark:bg-gray-800 dark:border-gray-700">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Precio
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="pt-0">
+                      <p className="text-lg font-semibold dark:text-white">
+                        {wine.price}
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+
+              {/* Audio */}
+              {wine.audio && (
+                <Card className="dark:bg-gray-800 dark:border-gray-700">
+                  <CardHeader>
+                    <CardTitle className="dark:text-white">Audio</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <audio src={wine.audio} controls />
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Descripción */}
+              {wine.description && (
+                <Card className="dark:bg-gray-800 dark:border-gray-700">
+                  <CardHeader>
+                    <CardTitle className="dark:text-white">
+                      Descripción
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
+                      {wine.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+
               {/* Fecha agregada */}
-              <div className="flex items-center text-sm text-gray-500 dark:text-gray-500">
+              <div className="flex flex-row-reverse text-sm text-gray-500 dark:text-gray-500">
+                Agregado el{" "}
                 {new Date(wine.date_added).toLocaleDateString("es-ES", {
                   year: "numeric",
                   month: "long",

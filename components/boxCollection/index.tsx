@@ -55,6 +55,17 @@ export const BoxCollection = () => {
 
   // Calcular estadísticas
   const stats = useMemo(() => {
+    if (wines === null)
+      return {
+        totalWines: 0,
+        redWines: 0,
+        whiteWines: 0,
+        averageRating: 0,
+        topWines: [],
+        bottomWines: [],
+        showOnlyWorst: false,
+      };
+
     const totalWines = wines.length;
     const redWines = wines.filter((w) => w.type === "tinto").length;
     const whiteWines = wines.filter((w) => w.type === "blanco").length;
@@ -62,13 +73,15 @@ export const BoxCollection = () => {
       wines.length > 0
         ? Number(
             (
-              wines.reduce((acc, w) => acc + w.rating, 0) / wines.length
+              wines.reduce((acc, w) => acc + Number(w.rating), 0) / wines.length
             ).toFixed(1)
           )
         : 0;
 
     // Ordenar vinos por rating para obtener top y bottom
-    const sortedWines = [...wines].sort((a, b) => b.rating - a.rating);
+    const sortedWines = [...wines].sort(
+      (a, b) => Number(b.rating) - Number(a.rating)
+    );
     const topWines = sortedWines.slice(0, 3);
     // Si hay menos de 6 vinos, solo mostrar el peor
     const bottomWines =
@@ -102,16 +115,10 @@ export const BoxCollection = () => {
                   <CardTitle className="text-lg font-semibold text-gray-900 dark:text-white">
                     Estadísticas de la Colección
                   </CardTitle>
-                  <CardDescription className="dark:text-gray-400">
-                    Resumen general de tu colección
-                  </CardDescription>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
-                <Badge
-                  variant="secondary"
-                  className="dark:bg-gray-700 dark:text-gray-300"
-                >
+                <Badge variant="secondary" className="dark:bg-gray-700">
                   {stats.totalWines} vinos
                 </Badge>
                 <motion.div
@@ -197,7 +204,7 @@ export const BoxCollection = () => {
                       <CardTitle className="text-sm font-medium dark:text-white">
                         Puntuación Promedio
                       </CardTitle>
-                      <Star className="h-4 w-4 text-yellow-400/50 fill-yellow-400/50" />
+                      <Star className="h-4 w-4 fill-yellow-400/50 text-yellow-400" />
                     </CardHeader>
                     <CardContent>
                       <div className="text-2xl font-bold dark:text-white">
@@ -239,7 +246,7 @@ export const BoxCollection = () => {
                               </span>
                             </div>
                             <div className="flex items-center">
-                              <Star className="h-4 w-4 text-yellow-400/50 fill-yellow-400/50 mr-1" />
+                              <Star className="h-4 w-4 fill-yellow-400/50 text-yellow-400 mr-1" />
                               <span className="text-sm font-medium dark:text-white">
                                 {wine.rating}
                               </span>
@@ -283,7 +290,7 @@ export const BoxCollection = () => {
                               </span>
                             </div>
                             <div className="flex items-center">
-                              <Star className="h-4 w-4 text-yellow-400/50 mr-1 fill-yellow-400/50" />
+                              <Star className="h-4 w-4 fill-yellow-400/50 text-yellow-400" />
                               <span className="text-sm font-medium dark:text-white">
                                 {wine.rating}
                               </span>

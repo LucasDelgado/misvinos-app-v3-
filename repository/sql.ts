@@ -44,7 +44,22 @@ export const addWineRepository = async (wine: AddWineFormData) => {
     }
   }
 
-  const { data, error } = await supabase.from("wines").insert(wine);
+  // Si hay un archivo de audio, subirlo
+  if (wine.audioFile instanceof File) {
+    try {
+      const audioUrl = await uploadAudioRepository(wine.audioFile);
+      wine.audio = audioUrl;
+    } catch (error) {
+      console.error("Error al subir el audio:", error);
+      throw new Error("Error al subir el audio");
+    }
+  }
+
+  // Eliminar el audioFile antes de insertar en la base de datos
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { audioFile, imageFile, ...wineData } = wine;
+
+  const { data, error } = await supabase.from("wines").insert(wineData);
   if (error) {
     console.error("Error al agregar el vino:", error);
     throw error;
@@ -133,6 +148,42 @@ export const uploadImageRepository = async (file: File) => {
 
   if (error) {
     console.error("Error al subir la imagen:", error);
+    throw error;
+  }
+
+  // Obtener la URL pública del archivo
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from("mis.vinos.bucket").getPublicUrl(fileName);
+
+  return publicUrl;
+};
+
+export const uploadAudioRepository = async (file: File) => {
+  const supabase = createClient();
+
+  // Obtener la sesión actual
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) {
+    throw new Error("No hay sesión activa");
+  }
+
+  const fileExt = file.name.split(".").pop();
+  const fileName = `${session.user.id}/audios/${Math.random()
+    .toString(36)
+    .substring(2)}_${Date.now()}.${fileExt}`;
+
+  const { error } = await supabase.storage
+    .from("mis.vinos.bucket")
+    .upload(`${fileName}`, file, {
+      upsert: true,
+      cacheControl: "3600",
+    });
+
+  if (error) {
+    console.error("Error al subir el audio:", error);
     throw error;
   }
 
