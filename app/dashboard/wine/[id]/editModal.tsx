@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Star, Upload, Plus, X } from "lucide-react";
+import { Star, Plus, X } from "lucide-react";
 import { WINE_TYPES } from "@/types/wine";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
@@ -53,9 +53,9 @@ export const EditModal = ({
     description: wine?.description || "",
   });
   const [editRating, setEditRating] = useState(wine?.rating?.toString() || "");
-  const [editImagePreview, setEditImagePreview] = useState<string | null>(
-    wine?.image || null
-  );
+  // const [editImagePreview, setEditImagePreview] = useState<string | null>(
+  //   wine?.image || null
+  // );
 
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,7 +66,7 @@ export const EditModal = ({
         ...wine,
         ...editForm,
         rating: Number.parseFloat(editRating),
-        image: editImagePreview || wine.image,
+        // image: editImagePreview || wine.image,
       };
 
       onSave(updatedWine);
@@ -78,16 +78,16 @@ export const EditModal = ({
     }
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setEditImagePreview(e.target?.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
+  // const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  //   const file = e.target.files?.[0];
+  //   if (file) {
+  //     const reader = new FileReader();
+  //     reader.onload = (e) => {
+  //       setEditImagePreview(e.target?.result as string);
+  //     };
+  //     reader.readAsDataURL(file);
+  //   }
+  // };
 
   const handleRatingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -171,7 +171,7 @@ export const EditModal = ({
               <div className="flex-1 overflow-y-auto px-6 py-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent">
                 <form onSubmit={handleEditSubmit} className="space-y-6">
                   {/* Imagen */}
-                  <div className="space-y-2">
+                  {/* <div className="space-y-2">
                     <Label htmlFor="edit-image" className="dark:text-white">
                       Foto del Vino
                     </Label>
@@ -206,7 +206,7 @@ export const EditModal = ({
                         />
                       </label>
                     </div>
-                  </div>
+                  </div> */}
 
                   {/* Nombre */}
                   <div className="space-y-2">

@@ -128,30 +128,7 @@ export default function WineDetailPage() {
                   src={wine.image || "/image2.png"}
                   alt={wine.name}
                   className="w-full h-full object-contain"
-                  style={{
-                    viewTransitionName: "wine-image",
-                  }}
                 />
-              </div>
-
-              {/* Acciones */}
-              <div className="flex space-x-3">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => setIsEditModalOpen(true)}
-                >
-                  <Edit className="h-4 w-4 mr-2" />
-                  Editar
-                </Button>
-                <Button
-                  variant="outline"
-                  className="flex-1 text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
-                  onClick={() => setIsDeleteModalOpen(true)}
-                >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Eliminar
-                </Button>
               </div>
             </div>
 
@@ -162,11 +139,6 @@ export default function WineDetailPage() {
                 <div className="flex items-start justify-between">
                   <div className="space-y-2">
                     <div className="flex items-center gap-3">
-                      <div
-                        className={`w-4 h-4 rounded-full ${
-                          wine.type === "tinto" ? "bg-red-500" : "bg-yellow-400"
-                        }`}
-                      ></div>
                       <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
                         {wine.name}
                       </h1>
@@ -175,22 +147,15 @@ export default function WineDetailPage() {
                       {wine.winery}
                     </p>
                   </div>
-                  <Badge
-                    variant={wine.type === "tinto" ? "destructive" : "default"}
-                    className={
-                      wine.type === "tinto"
-                        ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                        : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-                    }
-                  >
-                    {wine.type === "tinto" ? "🍷 Tinto" : "🥂 Blanco"}
+                  <Badge variant="rock" className="text-sm">
+                    {wine.type}
                   </Badge>
                 </div>
 
                 {/* Puntuación */}
                 <div className="flex items-center space-x-2">
-                  <Star className="h-4 w-4 text-yellow-400/50 fill-yellow-400/50" />
-                  <span className="text-xl font-semibold text-gray-900 dark:text-white">
+                  <Star className="h-5 w-5 text-yellow-400/50 fill-yellow-400/50" />
+                  <span className="text-2xl font-semibold text-gray-900 dark:text-white">
                     {wine.rating}
                     <span className="text-[12px] text-gray-400 dark:text-gray-500 text-bottom relative left-[2px]">
                       /10
@@ -272,10 +237,12 @@ export default function WineDetailPage() {
               {wine.audio && (
                 <Card className="dark:bg-gray-800 dark:border-gray-700">
                   <CardHeader>
-                    <CardTitle className="dark:text-white">Audio</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Audio
+                    </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <audio src={wine.audio} controls />
+                    <audio src={wine.audio} controls className="w-full" />
                   </CardContent>
                 </Card>
               )}
@@ -284,14 +251,12 @@ export default function WineDetailPage() {
               {wine.description && (
                 <Card className="dark:bg-gray-800 dark:border-gray-700">
                   <CardHeader>
-                    <CardTitle className="dark:text-white">
+                    <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
                       Descripción
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-gray-600 dark:text-gray-400 leading-relaxed">
-                      {wine.description}
-                    </p>
+                    <p className="leading-relaxed">{wine.description}</p>
                   </CardContent>
                 </Card>
               )}
@@ -304,6 +269,26 @@ export default function WineDetailPage() {
                   month: "long",
                   day: "numeric",
                 })}
+              </div>
+
+              {/* Acciones */}
+              <div className="flex space-x-3">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setIsEditModalOpen(true)}
+                >
+                  <Edit className="h-4 w-4 mr-2" />
+                  Editar
+                </Button>
+                <Button
+                  variant="outline"
+                  className="flex-1 text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
+                  onClick={() => setIsDeleteModalOpen(true)}
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Eliminar
+                </Button>
               </div>
             </div>
           </div>
