@@ -430,28 +430,6 @@ export const EditModal = ({ isOpen, onOpenChange, wine }: EditModalProps) => {
                     </div>
                   </div>
 
-                  {/* Descripción */}
-                  <div className="space-y-2">
-                    <Label
-                      htmlFor="edit-description"
-                      className="dark:text-white"
-                    >
-                      Descripción
-                    </Label>
-                    <Textarea
-                      id="edit-description"
-                      value={editForm.description}
-                      onChange={(e) =>
-                        setEditForm({
-                          ...editForm,
-                          description: e.target.value,
-                        })
-                      }
-                      className="min-h-[100px] dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                      placeholder="Describe las características del vino..."
-                    />
-                  </div>
-
                   {/* Audio */}
                   <div className="space-y-2">
                     <Label htmlFor="audio" className="dark:text-white">
@@ -474,7 +452,7 @@ export const EditModal = ({ isOpen, onOpenChange, wine }: EditModalProps) => {
                         </Button>
                       </div>
                     )}
-                    {modifAudio && (
+                    {(!editForm.audio.preview || modifAudio) && (
                       <div className="flex flex-row gap-2 w-full items-center">
                         <AudioBox
                           setAudio={(audio) =>
@@ -488,16 +466,40 @@ export const EditModal = ({ isOpen, onOpenChange, wine }: EditModalProps) => {
                             }))
                           }
                         />
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => setModifAudio(false)}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
+                        {editForm.audio.preview && (
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => setModifAudio(false)}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        )}
                       </div>
                     )}
+                  </div>
+
+                  {/* Descripción */}
+                  <div className="space-y-2">
+                    <Label
+                      htmlFor="edit-description"
+                      className="dark:text-white"
+                    >
+                      Descripción
+                    </Label>
+                    <Textarea
+                      id="edit-description"
+                      value={editForm.description}
+                      onChange={(e) =>
+                        setEditForm({
+                          ...editForm,
+                          description: e.target.value,
+                        })
+                      }
+                      className="min-h-[100px] dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                      placeholder="Describe las características del vino..."
+                    />
                   </div>
 
                   {/* Submit button */}
