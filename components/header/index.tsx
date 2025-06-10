@@ -1,6 +1,6 @@
 "use client";
 
-import { Wine, LogOut, Settings } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import { ThemeToggle } from "../theme-toggle";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -10,9 +10,10 @@ import { useAuth } from "@/context/AuthContext";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import * as Portal from "@radix-ui/react-portal";
+import { Logo } from "@/lib/svg";
 
 export const Header = () => {
-  const { user, signOut, isAuthenticated } = useAuth();
+  const { user, signOut } = useAuth();
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -25,7 +26,7 @@ export const Header = () => {
 
   const handleTitleClick = () => {
     if (pathname === "/dashboard") return;
-    router.push(isAuthenticated ? "/dashboard" : "/");
+    router.push(!!user ? "/dashboard" : "/");
   };
 
   useEffect(() => {
@@ -91,10 +92,10 @@ export const Header = () => {
               onClick={handleTitleClick}
             >
               <div className="bg-purple-600 p-2 rounded-lg">
-                <Wine className="h-6 w-6 text-white" />
+                <Logo />
               </div>
               <h1 className="text-xl font-bold text-gray-900 dark:text-white">
-                MisVinos
+                Vinofy
               </h1>
             </div>
 
@@ -102,7 +103,7 @@ export const Header = () => {
               <ThemeToggle />
 
               {/* User Menu Dropdown */}
-              {isAuthenticated && (
+              {!!user && (
                 <div className="relative">
                   <Button
                     ref={buttonRef}

@@ -2,9 +2,9 @@
 "use client";
 
 import type React from "react";
-import type { AddWineFormData } from "@/types/wine";
+import type { CreateWineRequest } from "@/types/wine";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,273 +35,77 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { WINE_TYPES, WineTypeKey } from "@/types/wine";
-import { addWineRepository } from "@/repository/sql";
-import { useToast } from "@/components/ui/use-toast";
 import { Toaster } from "@/components/ui/toaster";
 import { useAuth } from "@/context/AuthContext";
-import { useApp } from "@/context/AppContext";
 import { AudioBox } from "@/components/audioBox";
+import { useWineHandleCUD } from "@/hook/useWineHandleCUD";
+import { useWineHandlesFunc } from "@/hook/useWineHandlesFunc";
 
 export default function AddWine() {
   const router = useRouter();
   const { user } = useAuth();
-  const { toast } = useToast();
-  const { refreshWines } = useApp();
-  const [isLoading, setIsLoading] = useState(false);
-  const [showCustomGrapeInput, setShowCustomGrapeInput] = useState(false);
-  const [customGrape, setCustomGrape] = useState("");
-
-  // Estados para la cámara
-  const [isCameraOpen, setIsCameraOpen] = useState(false);
-  const [stream, setStream] = useState<MediaStream | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Estado principal del vino
-  const [wine, setWine] = useState<Partial<AddWineFormData>>({
+  const [wine, setWine] = useState<CreateWineRequest>({
+    user_id: user?.id || "",
     name: "",
     grapes: [],
     type: "" as WineTypeKey,
     rating: 0,
     description: "",
-    image: "",
-    date_added: new Date().toISOString(),
+    image: {
+      url: "",
+      file: undefined,
+      preview: undefined,
+    },
     region: "",
     vintage: "",
     price: "",
     winery: "",
-    audio: "",
+    audio: {
+      url: "",
+      file: undefined,
+      preview: undefined,
+    },
   });
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      // Generar un nombre único para el archivo
-      const fileExt = file.name.split(".").pop();
-      const fileName = `${Math.random()
-        .toString(36)
-        .substring(2)}_${Date.now()}.${fileExt}`;
+  const {
+    isCameraOpen,
+    openCamera,
+    closeCamera,
+    removeImage,
+    capturePhoto,
+    handleImageUpload,
+    fileInputRef,
+    videoRef,
+    canvasRef,
+    handleSubmit,
+    isLoading,
+  } = useWineHandleCUD(wine, setWine, "create");
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const imageUrl = e.target?.result as string;
-        setWine((prev) => ({
-          ...prev,
-          image: fileName,
-          imageFile: file,
-          imagePreview: imageUrl,
-        }));
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const openCamera = async () => {
-    try {
-      const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: "environment",
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-        },
-      });
-
-      setStream(mediaStream);
-      setIsCameraOpen(true);
-
-      setTimeout(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = mediaStream;
-          videoRef.current.play();
-        }
-      }, 100);
-    } catch (error) {
-      console.error("Error accessing camera:", error);
-      alert(
-        "No se pudo acceder a la cámara. Por favor, verifica los permisos."
-      );
-    }
-  };
-
-  const closeCamera = () => {
-    if (stream) {
-      stream.getTracks().forEach((track) => track.stop());
-      setStream(null);
-    }
-    setIsCameraOpen(false);
-  };
-
-  const capturePhoto = () => {
-    if (videoRef.current && canvasRef.current) {
-      const video = videoRef.current;
-      const canvas = canvasRef.current;
-      const context = canvas.getContext("2d");
-
-      if (context) {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-        // Generar un nombre único para el archivo
-        const fileName = `${Math.random()
-          .toString(36)
-          .substring(2)}_${Date.now()}.jpg`;
-
-        canvas.toBlob(
-          (blob) => {
-            if (blob) {
-              // Crear un archivo a partir del blob
-              const file = new File([blob], fileName, { type: "image/jpeg" });
-              const imageUrl = URL.createObjectURL(blob);
-              setWine((prev) => ({
-                ...prev,
-                image: fileName,
-                imageFile: file,
-                imagePreview: imageUrl,
-              }));
-              closeCamera();
-            }
-          },
-          "image/jpeg",
-          0.8
-        );
-      }
-    }
-  };
-
-  const removeImage = () => {
-    if (wine.imagePreview?.startsWith("blob:")) {
-      URL.revokeObjectURL(wine.imagePreview);
-    }
-    setWine((prev) => ({
-      ...prev,
-      image: "",
-      imageFile: undefined,
-      imagePreview: undefined,
-    }));
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-
-    try {
-      if (!user) {
-        throw new Error("Usuario no encontrado");
-      }
-
-      // Validar campos requeridos
-      if (!wine.name || !wine.type || !wine.rating) {
-        throw new Error("Por favor completa todos los campos requeridos");
-      }
-
-      const wineData: AddWineFormData = {
-        user_id: user.id,
-        name: wine.name,
-        type: wine.type,
-        rating: wine.rating,
-        grapes: wine.grapes || [],
-        description: wine.description || "",
-        image: wine.imageFile || "", // Si hay imageFile, se usará para subir, si no, será string vacío
-        date_added: wine.date_added || new Date().toISOString(),
-        region: wine.region || "",
-        vintage: wine.vintage || "",
-        price: wine.price || "",
-        winery: wine.winery || "",
-        audioFile: wine.audioFile || undefined,
-        audio: wine.audio || "",
-      };
-
-      await addWineRepository(wineData);
-      await refreshWines();
-
-      toast({
-        title: "¡Vino agregado!",
-        description: "El vino ha sido agregado exitosamente a tu colección.",
-        variant: "success",
-      });
-
-      setTimeout(() => {
-        router.push("/dashboard");
-      }, 1000);
-    } catch (error) {
-      console.error("Error al guardar el vino:", error);
-      toast({
-        title: "Error",
-        description:
-          "Hubo un error al guardar el vino. Por favor intenta nuevamente.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  const handleRatingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    if (value === "") {
-      setWine((prev) => ({ ...prev, rating: "" }));
-      return;
-    }
-
-    // Validar el formato del número (permitir números enteros y decimales hasta 1 decimal)
-    const regex = /^\d*\.?\d{0,1}$/;
-    if (regex.test(value)) {
-      const numValue = parseFloat(value);
-      if (!isNaN(numValue) && numValue >= 0 && numValue <= 10) {
-        setWine((prev) => ({ ...prev, rating: value }));
-      }
-    }
-  };
-
-  const handleWineTypeChange = (type: WineTypeKey) => {
-    setWine((prev) => ({ ...prev, type, grapes: [] }));
-  };
-
-  const handleAddGrape = (grape: string) => {
-    if (grape === "custom") {
-      setShowCustomGrapeInput(true);
-      return;
-    }
-
-    if (!wine.grapes?.includes(grape)) {
-      setWine((prev) => ({
-        ...prev,
-        grapes: [...(prev.grapes || []), grape],
-      }));
-    }
-  };
-
-  const handleAddCustomGrape = () => {
-    if (customGrape.trim() && !wine.grapes?.includes(customGrape.trim())) {
-      setWine((prev) => ({
-        ...prev,
-        grapes: [...(prev.grapes || []), customGrape.trim()],
-      }));
-      setCustomGrape("");
-      setShowCustomGrapeInput(false);
-    }
-  };
-
-  const handleCustomGrapeKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleAddCustomGrape();
-    }
-  };
-
-  const handleRemoveGrape = (grape: string) => {
-    setWine((prev) => ({
-      ...prev,
-      grapes: prev.grapes?.filter((g) => g !== grape) || [],
-    }));
-  };
+  const {
+    handleRatingChange,
+    handleAddGrape,
+    showCustomGrapeInput,
+    setShowCustomGrapeInput,
+    handleAddCustomGrape,
+    customGrape,
+    setCustomGrape,
+    handleCustomGrapeKeyDown,
+    handleRemoveGrape,
+  } = useWineHandlesFunc(wine, setWine);
 
   // Detectar si es un dispositivo móvil
   const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+
+  const handleCreateWine = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await handleSubmit(e);
+    } catch (error) {
+      console.error("Error al crear el vino:", error);
+    }
+  };
 
   return (
     <>
@@ -322,17 +126,17 @@ export default function AddWine() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleCreateWine} className="space-y-6">
                 {/* Imagen */}
                 <div className="space-y-2">
                   <Label htmlFor="image" className="dark:text-white">
                     Foto del Vino
                   </Label>
 
-                  {wine.imagePreview ? (
+                  {wine.image.preview ? (
                     <div className="relative">
                       <img
-                        src={wine.imagePreview}
+                        src={wine.image.preview}
                         alt="Preview"
                         className="w-full h-64 object-cover rounded-lg border-2 border-gray-300 dark:border-gray-600"
                       />
@@ -418,7 +222,13 @@ export default function AddWine() {
                   <Select
                     required
                     value={wine.type}
-                    onValueChange={handleWineTypeChange}
+                    onValueChange={(type: WineTypeKey) =>
+                      setWine((prev) => ({
+                        ...prev,
+                        type,
+                        grapes: [],
+                      }))
+                    }
                   >
                     <SelectTrigger className="dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                       <SelectValue placeholder="Selecciona el tipo de vino" />
@@ -642,8 +452,11 @@ export default function AddWine() {
                     setAudio={(audio) =>
                       setWine((prev) => ({
                         ...prev,
-                        audio: audio?.name || "",
-                        audioFile: audio || undefined,
+                        audio: {
+                          url: "",
+                          file: audio || undefined,
+                          preview: undefined,
+                        },
                       }))
                     }
                   />

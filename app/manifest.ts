@@ -1,10 +1,11 @@
-import type { MetadataRoute } from "next"
+import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "MisVinos - Gestiona tu Colección de Vinos",
-    short_name: "MisVinos",
-    description: "Registra, organiza y gestiona tu colección personal de vinos con MisVinos",
+    name: "Vinofy - Gestiona tu Colección de Vinos",
+    short_name: "Vinofy",
+    description:
+      "Registra, organiza y gestiona tu colección personal de vinos con Vinofy",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",
@@ -89,5 +90,5 @@ export default function manifest(): MetadataRoute.Manifest {
         ],
       },
     ],
-  }
+  };
 }

@@ -1,49 +1,60 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { RefreshCw, X } from "lucide-react"
+import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { RefreshCw, X } from "lucide-react";
 
 export function PWAUpdatePrompt() {
-  const [showUpdatePrompt, setShowUpdatePrompt] = useState(false)
-  const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null)
+  const [showUpdatePrompt, setShowUpdatePrompt] = useState(false);
+  const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(
+    null
+  );
 
   useEffect(() => {
     if (typeof window !== "undefined" && "serviceWorker" in navigator) {
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        window.location.reload()
-      })
+        window.location.reload();
+      });
 
       navigator.serviceWorker.ready.then((registration) => {
         registration.addEventListener("updatefound", () => {
-          const newWorker = registration.installing
+          const newWorker = registration.installing;
           if (newWorker) {
             newWorker.addEventListener("statechange", () => {
-              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-                setWaitingWorker(newWorker)
-                setShowUpdatePrompt(true)
+              if (
+                newWorker.state === "installed" &&
+                navigator.serviceWorker.controller
+              ) {
+                setWaitingWorker(newWorker);
+                setShowUpdatePrompt(true);
               }
-            })
+            });
           }
-        })
-      })
+        });
+      });
     }
-  }, [])
+  }, []);
 
   const handleUpdate = () => {
     if (waitingWorker) {
-      waitingWorker.postMessage({ type: "SKIP_WAITING" })
-      setShowUpdatePrompt(false)
+      waitingWorker.postMessage({ type: "SKIP_WAITING" });
+      setShowUpdatePrompt(false);
     }
-  }
+  };
 
   const handleDismiss = () => {
-    setShowUpdatePrompt(false)
-  }
+    setShowUpdatePrompt(false);
+  };
 
   if (!showUpdatePrompt) {
-    return null
+    return null;
   }
 
   return (
@@ -59,7 +70,9 @@ export function PWAUpdatePrompt() {
                 <CardTitle className="text-sm font-semibold text-gray-900 dark:text-white">
                   Actualización disponible
                 </CardTitle>
-                <CardDescription className="text-xs dark:text-gray-400">Nueva versión de MisVinos</CardDescription>
+                <CardDescription className="text-xs dark:text-gray-400">
+                  Nueva versión de Vinofy
+                </CardDescription>
               </div>
             </div>
             <Button
@@ -78,11 +91,20 @@ export function PWAUpdatePrompt() {
               Hay una nueva versión disponible con mejoras y correcciones.
             </p>
             <div className="flex space-x-2">
-              <Button onClick={handleUpdate} size="sm" className="flex-1 text-xs bg-blue-600 hover:bg-blue-700">
+              <Button
+                onClick={handleUpdate}
+                size="sm"
+                className="flex-1 text-xs bg-blue-600 hover:bg-blue-700"
+              >
                 <RefreshCw className="h-3 w-3 mr-1" />
                 Actualizar
               </Button>
-              <Button onClick={handleDismiss} variant="outline" size="sm" className="text-xs">
+              <Button
+                onClick={handleDismiss}
+                variant="outline"
+                size="sm"
+                className="text-xs"
+              >
                 Después
               </Button>
             </div>
@@ -90,5 +112,5 @@ export function PWAUpdatePrompt() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

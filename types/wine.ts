@@ -1,4 +1,4 @@
-export interface Wine {
+export interface WineEntity {
   id: number;
   user_id: string;
   name: string;
@@ -15,7 +15,56 @@ export interface Wine {
   audio: string;
 }
 
-export interface AddWineFormData {
+export type CreateWineRequest = {
+  id?: number;
+  user_id: string;
+  name: string;
+  grapes: string[];
+  type: WineTypeKey;
+  rating: string | number;
+  description: string;
+  region: string;
+  vintage: string;
+  price: string;
+  winery: string;
+  image: {
+    url: string;
+    file?: File;
+    preview?: string;
+  };
+  audio: {
+    url?: string;
+    file?: File;
+    preview?: string;
+  };
+};
+
+export type CreateWine = Omit<WineEntity, "id" | "date_added">;
+
+export type Wine = {
+  id: number;
+  user_id: string;
+  name: string;
+  grapes: string[];
+  type: WineTypeKey;
+  rating: string | number;
+  description: string;
+  image: {
+    url: string;
+    signedUrl?: string;
+  };
+  date_added: string;
+  region: string;
+  vintage: string;
+  price: string;
+  winery: string;
+  audio: {
+    url: string;
+    signedUrl?: string;
+  };
+};
+
+export type AddWineFormData = {
   user_id: string;
   name: string;
   grapes: string[];
@@ -32,9 +81,7 @@ export interface AddWineFormData {
   imagePreview?: string;
   audioFile?: File;
   audio?: string;
-}
-
-export type NewWine = Omit<Wine, "id">;
+};
 
 export const WINE_TYPES = {
   tinto: {
@@ -128,3 +175,43 @@ export type WineType = keyof typeof WINE_TYPES;
 export type GrapeVariety = (typeof AVAILABLE_GRAPES)[number];
 
 export type WineTypeKey = keyof typeof WINE_TYPES;
+
+export const toDomain = (wineEntity: WineEntity): Wine => {
+  return {
+    id: wineEntity.id,
+    user_id: wineEntity.user_id,
+    name: wineEntity.name,
+    grapes: wineEntity.grapes,
+    type: wineEntity.type,
+    rating: wineEntity.rating,
+    description: wineEntity.description,
+    image: {
+      url: wineEntity.image,
+    },
+    date_added: wineEntity.date_added,
+    region: wineEntity.region,
+    vintage: wineEntity.vintage,
+    price: wineEntity.price,
+    winery: wineEntity.winery,
+    audio: {
+      url: wineEntity.audio,
+    },
+  };
+};
+
+export const toEntity = (wine: CreateWineRequest): CreateWine => {
+  return {
+    user_id: wine.user_id,
+    name: wine.name,
+    grapes: wine.grapes,
+    type: wine.type,
+    rating: wine.rating,
+    description: wine.description,
+    image: wine.image.url || "",
+    region: wine.region,
+    vintage: wine.vintage,
+    price: wine.price,
+    winery: wine.winery,
+    audio: wine.audio.url || "",
+  };
+};

@@ -10,7 +10,6 @@ type AuthContextType = {
   user: User | null;
   loading: boolean;
   signOut: () => void;
-  isAuthenticated: boolean;
 };
 
 const publicRoutes = ["/", "/tyc", "/privacidad"];
@@ -21,7 +20,6 @@ export const AuthContext = createContext<AuthContextType | undefined>(
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const isAuthenticated = !!user;
 
   const [loading, setLoading] = useState(true);
   const router = useRouter();
@@ -41,8 +39,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       router.refresh();
     });
 
-    console.log("user", user);
-
     return () => {
       subscription.unsubscribe();
     };
@@ -56,6 +52,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loading) return;
 
+    const isAuthenticated = !!user;
+
     const isPublicRoute = publicRoutes.includes(pathname);
 
     if (isAuthenticated && pathname === "/") {
@@ -63,10 +61,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } else if (!isAuthenticated && !isPublicRoute) {
       router.replace("/");
     }
-  }, [isAuthenticated, loading, pathname]);
+  }, [user, loading, pathname]);
 
   return (
-    <AuthContext.Provider value={{ user, loading, signOut, isAuthenticated }}>
+    <AuthContext.Provider value={{ user, loading, signOut }}>
       {loading ? (
         <div className="min-h-screen flex items-center justify-center">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 dark:border-white" />

@@ -13,13 +13,15 @@ import {
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { loginMediaSocialRepository } from "@/repository/sql";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, Wine, Chrome, Twitter } from "lucide-react";
+import { AlertCircle, Chrome, Twitter } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { Logo } from "@/lib/svg";
 
 export function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const { loading } = useAuth();
+
   const handleSocialLogin = async (
     provider: "google" | "facebook" | "twitter"
   ) => {
@@ -49,11 +51,11 @@ export function LoginForm() {
       <div className="text-center mb-8">
         <div className="flex justify-center mb-4">
           <div className="bg-purple-600 p-3 rounded-full">
-            <Wine className="h-8 w-8 text-white" />
+            <Logo />
           </div>
         </div>
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-          MisVinos
+          Vinofy
         </h1>
         <p className="text-gray-600 dark:text-gray-400 mt-2">
           Registrá y gestioná tu colección de vinos

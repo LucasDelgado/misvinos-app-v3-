@@ -38,7 +38,7 @@ export const WineCard = ({ wine }: { wine: Wine }) => {
       >
         <div className="h-80 relative bg-gray-100 dark:bg-gray-700 overflow-hidden flex items-center justify-center p-4">
           <img
-            src={wine.image || "/image2.png"}
+            src={wine.image.signedUrl || "/image2.png"}
             alt={wine.name}
             className="max-h-full max-w-full object-contain"
             loading="lazy"
