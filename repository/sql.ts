@@ -1,4 +1,10 @@
-import { AddWineFormData, Wine } from "@/types/wine";
+import {
+  CreateWineRequest,
+  toDomain,
+  toEntity,
+  Wine,
+  WineEntity,
+} from "@/types/wine";
 import { createBrowserClient } from "@supabase/ssr";
 import { Provider } from "@supabase/supabase-js";
 
@@ -30,84 +36,90 @@ export const loginMediaSocialRepository = async (provider: Provider) => {
   return data;
 };
 
-export const addWineRepository = async (wine: AddWineFormData) => {
+export const addWineRepository = async (wine: CreateWineRequest) => {
   const supabase = createClient();
 
-  // Si wine.image es un File, subirlo primero
-  if (wine.image instanceof File) {
+  if (wine.image?.file) {
     try {
-      const imageUrl = await uploadImageRepository(wine.image);
-      wine.image = imageUrl;
+      const imageUrl = await uploadImageRepository(wine.image.file);
+      wine.image.url = imageUrl;
     } catch (error) {
       console.error("Error al subir la imagen:", error);
       throw new Error("Error al subir la imagen");
     }
   }
 
-  // Si hay un archivo de audio, subirlo
-  if (wine.audioFile instanceof File) {
+  if (wine.audio?.file) {
     try {
-      const audioUrl = await uploadAudioRepository(wine.audioFile);
-      wine.audio = audioUrl;
+      const audioUrl = await uploadAudioRepository(wine.audio.file);
+      wine.audio.url = audioUrl;
     } catch (error) {
       console.error("Error al subir el audio:", error);
       throw new Error("Error al subir el audio");
     }
   }
 
-  // Eliminar el audioFile antes de insertar en la base de datos
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { audioFile, imageFile, ...wineData } = wine;
+  const wineData = toEntity(wine);
 
-  const { data, error } = await supabase.from("wines").insert(wineData);
+  const { error } = await supabase.from("wines").insert(wineData);
   if (error) {
     console.error("Error al agregar el vino:", error);
     throw error;
   }
-  return data;
+
+  return wineData;
 };
 
-export const getUserWines = async (userId: string): Promise<Wine[]> => {
+export const getUserWines = async (userId: string): Promise<Wine[] | null> => {
   const supabase = createClient();
-  const { data, error } = await supabase
+  const { data: wineEntities, error } = (await supabase
     .from("wines")
     .select("*")
     .eq("user_id", userId)
-    .order("date_added", { ascending: false });
+    .order("date_added", { ascending: false })) as {
+    data: WineEntity[] | null;
+    error: Error | null;
+  };
 
-  if (error) {
+  if (error || !wineEntities) {
     console.error("Error al obtener los vinos:", error);
     throw error;
   }
-
-  const wines = data || [];
+  const wines = wineEntities.map((wineEntity) => toDomain(wineEntity));
 
   const winesWithPrivateUrls = await Promise.all(
     wines.map(async (wine) => {
-      if (wine.image) {
+      if (wine?.image?.url) {
         const { data: imageSignedUrlData, error: urlError } =
           await supabase.storage
             .from("mis.vinos.bucket")
-            .createSignedUrl(wine.image, 60 * 60);
+            .createSignedUrl(wine.image.url, 60 * 60);
         if (urlError) {
           console.error("Error al obtener la URL firmada:", urlError);
         }
         wine = {
           ...wine,
-          image: imageSignedUrlData?.signedUrl,
+          image: {
+            ...wine.image,
+            signedUrl: imageSignedUrlData?.signedUrl || "",
+          },
         };
       }
-      if (wine.audio) {
+      if (wine?.audio?.url) {
         const { data: audioSignedUrlData, error: urlError } =
           await supabase.storage
             .from("mis.vinos.bucket")
-            .createSignedUrl(wine.audio, 60 * 60);
+            .createSignedUrl(wine.audio.url, 60 * 60);
         if (urlError) {
           console.error("Error al obtener la URL firmada:", urlError);
         }
+
         wine = {
           ...wine,
-          audio: audioSignedUrlData?.signedUrl,
+          audio: {
+            ...wine.audio,
+            signedUrl: audioSignedUrlData?.signedUrl || "",
+          },
         };
       }
       return wine;
@@ -117,8 +129,29 @@ export const getUserWines = async (userId: string): Promise<Wine[]> => {
   return winesWithPrivateUrls;
 };
 
-export const updateWineRepository = async (wine: Wine) => {
+export const updateWineRepository = async (wine: CreateWineRequest) => {
   const supabase = createClient();
+
+  if (wine.image?.file) {
+    try {
+      const imageUrl = await uploadImageRepository(wine.image.file);
+      wine.image.url = imageUrl;
+    } catch (error) {
+      console.error("Error al subir la imagen:", error);
+      throw new Error("Error al subir la imagen");
+    }
+  }
+
+  if (wine.audio?.file) {
+    try {
+      const audioUrl = await uploadAudioRepository(wine.audio.file);
+      wine.audio.url = audioUrl;
+    } catch (error) {
+      console.error("Error al subir el audio:", error);
+      throw new Error("Error al subir el audio");
+    }
+  }
+
   const { data, error } = await supabase
     .from("wines")
     .update({
@@ -127,11 +160,12 @@ export const updateWineRepository = async (wine: Wine) => {
       type: wine.type,
       rating: wine.rating,
       description: wine.description,
-      image: wine.image,
+      image: wine.image.url,
       region: wine.region,
       vintage: wine.vintage,
       price: wine.price,
       winery: wine.winery,
+      audio: wine.audio.url,
     })
     .eq("id", wine.id)
     .eq("user_id", wine.user_id);

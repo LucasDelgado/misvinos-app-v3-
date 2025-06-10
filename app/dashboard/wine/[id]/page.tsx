@@ -21,11 +21,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { EditModal } from "./editModal";
-import { Wine } from "@/types/wine";
 import { motion, AnimatePresence } from "framer-motion";
 import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
-import { updateWineRepository, deleteWineRepository } from "@/repository/sql";
+import { deleteWineRepository } from "@/repository/sql";
 import { useToast } from "@/components/ui/use-toast";
 import { Toaster } from "@/components/ui/toaster";
 import Loading from "../../loading";
@@ -95,27 +94,6 @@ export default function WineDetailPage() {
     }
   };
 
-  const handleSaveWine = async (updatedWine: Wine) => {
-    try {
-      await updateWineRepository(updatedWine);
-      await refreshWines();
-
-      toast({
-        title: "¡Vino actualizado!",
-        description: "Los cambios han sido guardados exitosamente.",
-        variant: "success",
-      });
-    } catch (error) {
-      console.error("Error al actualizar el vino:", error);
-      toast({
-        title: "Error",
-        description:
-          "Hubo un error al actualizar el vino. Por favor intenta nuevamente.",
-        variant: "destructive",
-      });
-    }
-  };
-
   return (
     <>
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors mt-16">
@@ -132,7 +110,7 @@ export default function WineDetailPage() {
             <div className="space-y-6">
               <div className="aspect-square bg-gray-100 dark:bg-gray-700 rounded-2xl overflow-hidden shadow-lg">
                 <img
-                  src={wine.image || "/image2.png"}
+                  src={wine.image.signedUrl || "/image2.png"}
                   alt={wine.name}
                   className="w-full h-full object-contain"
                 />
@@ -181,7 +159,7 @@ export default function WineDetailPage() {
                   <div className="flex flex-wrap gap-2">
                     {wine.grapes.map((grape) => (
                       <Badge
-                        key={grape}
+                        key={`${grape}-page-id`}
                         variant="secondary"
                         className="text-base"
                       >
@@ -241,7 +219,7 @@ export default function WineDetailPage() {
               </div>
 
               {/* Audio */}
-              {wine.audio && (
+              {wine.audio.signedUrl && (
                 <Card className="dark:bg-gray-800 dark:border-gray-700">
                   <CardHeader>
                     <CardTitle className="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -249,7 +227,11 @@ export default function WineDetailPage() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <audio src={wine.audio} controls className="w-full" />
+                    <audio
+                      src={wine.audio.signedUrl}
+                      controls
+                      className="w-full"
+                    />
                   </CardContent>
                 </Card>
               )}
@@ -307,7 +289,6 @@ export default function WineDetailPage() {
         isOpen={isEditModalOpen}
         onOpenChange={setIsEditModalOpen}
         wine={wine}
-        onSave={handleSaveWine}
       />
 
       {/* Modal de Confirmación de Eliminación */}

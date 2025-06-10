@@ -19,8 +19,8 @@ export default function TermsAndConditions() {
           <CardContent className="space-y-6">
             <div className="prose dark:prose-invert max-w-none">
               <p className="text-gray-600 dark:text-gray-300">
-                Bienvenido/a a MisVinos. Al acceder y utilizar nuestra
-                aplicación, aceptás los siguientes Términos y Condiciones:
+                Bienvenido/a a Vinofy. Al acceder y utilizar nuestra aplicación,
+                aceptás los siguientes Términos y Condiciones:
               </p>
 
               <div className="space-y-8 mt-6">
@@ -30,7 +30,7 @@ export default function TermsAndConditions() {
                     1. Uso de la Aplicación
                   </h2>
                   <p className="text-gray-600 dark:text-gray-300">
-                    La aplicación MisVinos permite a los usuarios iniciar sesión
+                    La aplicación Vinofy permite a los usuarios iniciar sesión
                     utilizando servicios de autenticación de terceros como
                     Google, Facebook o Twitter. El único propósito del inicio de
                     sesión es identificar al usuario de manera segura.

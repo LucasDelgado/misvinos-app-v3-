@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
           <CardContent className="space-y-6">
             <div className="prose dark:prose-invert max-w-none">
               <p className="text-gray-600 dark:text-gray-300">
-                En MisVinos valoramos tu privacidad. Esta política describe qué
+                En Vinofy valoramos tu privacidad. Esta política describe qué
                 datos recopilamos, cómo los usamos y cómo los protegemos.
               </p>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Wine } from "lucide-react";
+import { Plus, Wine } from "lucide-react";
 import Link from "next/link";
 import { BoxCollection } from "@/components/boxCollection";
 import { WineTab } from "@/components/wineTab";
@@ -47,6 +47,7 @@ export default function Dashboard() {
           size="lg"
           className="fixed bottom-6 right-6 p-0 h-16 w-16 rounded-full shadow-lg hover:shadow-xl transition-all duration-200 z-50 bg-purple-500/90 hover:bg-purple-600 backdrop-blur-sm"
         >
+          <Plus className="h-5 w-5 text-white" />
           <Wine className="h-7 w-7 text-white" />
         </Button>
       </Link>

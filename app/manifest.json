@@ -1,7 +1,7 @@
 {
-  "name": "MisVinos - Gestiona tu Colección de Vinos",
-  "short_name": "MisVinos",
-  "description": "Registra, organiza y gestiona tu colección personal de vinos con MisVinos",
+  "name": "Vinofy - Gestiona tu Colección de Vinos",
+  "short_name": "Vinofy",
+  "description": "Registra, organiza y gestiona tu colección personal de vinos con Vinofy",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
@@ -98,14 +98,14 @@
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Vista del dashboard de MisVinos"
+      "label": "Vista del dashboard de Vinofy"
     },
     {
       "src": "/logo-original.png",
       "sizes": "750x1334",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Vista móvil de MisVinos"
+      "label": "Vista móvil de Vinofy"
     }
   ]
 }

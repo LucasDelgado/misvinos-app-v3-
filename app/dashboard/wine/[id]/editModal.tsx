@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
-import { Wine } from "@/types/wine";
+import { Wine, CreateWineRequest, WineTypeKey } from "@/types/wine";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,136 +19,78 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Star, Plus, X } from "lucide-react";
+import { Star, Plus, X, Camera, Upload } from "lucide-react";
 import { WINE_TYPES } from "@/types/wine";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
+import { useWineHandleCUD } from "@/hook/useWineHandleCUD";
+import { useWineHandlesFunc } from "@/hook/useWineHandlesFunc";
+import { AudioBox } from "@/components/audioBox";
 
 interface EditModalProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   wine: Wine;
-  onSave: (wine: Wine) => void;
 }
 
-export const EditModal = ({
-  isOpen,
-  onOpenChange,
-  wine,
-  onSave,
-}: EditModalProps) => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [showCustomGrapeInput, setShowCustomGrapeInput] = useState(false);
-  const [customGrape, setCustomGrape] = useState("");
-  const [editForm, setEditForm] = useState({
+export const EditModal = ({ isOpen, onOpenChange, wine }: EditModalProps) => {
+  // Detectar si es un dispositivo móvil
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+
+  const [editForm, setEditForm] = useState<CreateWineRequest>({
     ...wine,
-    name: wine?.name || "",
-    winery: wine?.winery || "",
-    rating: wine?.rating || "",
-    grapes: wine?.grapes || [],
-    type: wine?.type || "",
-    region: wine?.region || "",
-    vintage: wine?.vintage || "",
-    price: wine?.price || "",
-    description: wine?.description || "",
+    image: {
+      ...wine.image,
+      preview: wine.image.signedUrl,
+    },
+    audio: {
+      ...wine.audio,
+      preview: wine.audio.signedUrl,
+    },
   });
-  const [editRating, setEditRating] = useState(wine?.rating?.toString() || "");
-  // const [editImagePreview, setEditImagePreview] = useState<string | null>(
-  //   wine?.image || null
-  // );
+
+  const [modifAudio, setModifAudio] = useState(false);
+
+  const {
+    isCameraOpen,
+    openCamera: handleOpenCamera,
+    closeCamera,
+    removeImage,
+    capturePhoto,
+    handleImageUpload,
+    fileInputRef,
+    videoRef,
+    canvasRef,
+    isLoading,
+    handleSubmit,
+  } = useWineHandleCUD(editForm, setEditForm, "update");
+
+  const {
+    handleRatingChange,
+    handleAddGrape,
+    showCustomGrapeInput,
+    setShowCustomGrapeInput,
+    handleAddCustomGrape,
+    customGrape,
+    setCustomGrape,
+    handleCustomGrapeKeyDown,
+    handleRemoveGrape,
+  } = useWineHandlesFunc(editForm, setEditForm);
 
   const handleEditSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-
+    e.preventDefault(); // Prevent default form submission
     try {
-      const updatedWine: Wine = {
-        ...wine,
-        ...editForm,
-        rating: Number.parseFloat(editRating),
-        // image: editImagePreview || wine.image,
-      };
-
-      onSave(updatedWine);
+      await handleSubmit(e);
       onOpenChange(false);
     } catch (error) {
-      console.error("Error al actualizar el vino:", error);
-    } finally {
-      setIsLoading(false);
+      console.error("Error al editar el vino:", error);
     }
-  };
-
-  // const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-  //   const file = e.target.files?.[0];
-  //   if (file) {
-  //     const reader = new FileReader();
-  //     reader.onload = (e) => {
-  //       setEditImagePreview(e.target?.result as string);
-  //     };
-  //     reader.readAsDataURL(file);
-  //   }
-  // };
-
-  const handleRatingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    if (value === "") {
-      setEditRating("");
-      return;
-    }
-
-    // Validar el formato del número (permitir números enteros y decimales hasta 1 decimal)
-    const regex = /^\d*\.?\d{0,1}$/;
-    if (regex.test(value)) {
-      const numValue = parseFloat(value);
-      if (!isNaN(numValue) && numValue >= 0 && numValue <= 10) {
-        setEditRating(value);
-      }
-    }
-  };
-
-  const handleAddGrape = (grape: string) => {
-    if (grape === "custom") {
-      setShowCustomGrapeInput(true);
-      return;
-    }
-
-    if (!editForm.grapes?.includes(grape)) {
-      setEditForm((prev) => ({
-        ...prev,
-        grapes: [...(prev.grapes || []), grape],
-      }));
-    }
-  };
-
-  const handleAddCustomGrape = () => {
-    if (customGrape.trim() && !editForm.grapes?.includes(customGrape.trim())) {
-      setEditForm((prev) => ({
-        ...prev,
-        grapes: [...(prev.grapes || []), customGrape.trim()],
-      }));
-      setCustomGrape("");
-      setShowCustomGrapeInput(false);
-    }
-  };
-
-  const handleCustomGrapeKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      handleAddCustomGrape();
-    }
-  };
-
-  const handleRemoveGrape = (grape: string) => {
-    setEditForm((prev) => ({
-      ...prev,
-      grapes: prev.grapes?.filter((g) => g !== grape) || [],
-    }));
   };
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <Dialog open={isOpen} onOpenChange={onOpenChange}>
+        <Dialog key="edit-modal" open={isOpen} onOpenChange={onOpenChange}>
           <DialogContent className="sm:max-w-[500px] p-0 h-[95vh] sm:h-auto sm:max-h-[95vh] overflow-scroll">
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -171,42 +113,71 @@ export const EditModal = ({
               <div className="flex-1 overflow-y-auto px-6 py-4 scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 scrollbar-track-transparent">
                 <form onSubmit={handleEditSubmit} className="space-y-6">
                   {/* Imagen */}
-                  {/* <div className="space-y-2">
-                    <Label htmlFor="edit-image" className="dark:text-white">
+                  <div className="space-y-2">
+                    <Label htmlFor="image" className="dark:text-white">
                       Foto del Vino
                     </Label>
-                    <div className="flex items-center justify-center w-full">
-                      <label
-                        htmlFor="edit-image"
-                        className="flex flex-col items-center justify-center w-full h-48 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600"
-                      >
-                        {editImagePreview ? (
-                          <img
-                            src={editImagePreview || "/image2.png"}
-                            alt="Preview"
-                            className="w-full h-full object-contain rounded-lg"
-                          />
-                        ) : (
-                          <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                            <Upload className="w-8 h-8 mb-4 text-gray-500 dark:text-gray-400" />
-                            <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
-                              <span className="font-semibold">
-                                Haz clic para subir
-                              </span>{" "}
-                              o arrastra y suelta
-                            </p>
+
+                    {editForm.image.preview ? (
+                      <div className="relative">
+                        <img
+                          src={editForm.image.preview}
+                          alt="Preview"
+                          className="w-full h-64 object-cover rounded-lg border-2 border-gray-300 dark:border-gray-600"
+                        />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          className="absolute top-2 right-2"
+                          onClick={removeImage}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-center w-full">
+                          <label
+                            htmlFor="image"
+                            className="flex flex-col items-center justify-center w-full h-64 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-lg cursor-pointer bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600"
+                          >
+                            <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                              <Upload className="w-8 h-8 mb-4 text-gray-500 dark:text-gray-400" />
+                              <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">
+                                <span className="font-semibold">
+                                  Haz clic para subir
+                                </span>{" "}
+                                o arrastra y suelta
+                              </p>
+                            </div>
+                            <input
+                              ref={fileInputRef}
+                              id="image"
+                              type="file"
+                              className="hidden"
+                              accept="image/*"
+                              onChange={handleImageUpload}
+                            />
+                          </label>
+                        </div>
+
+                        {isMobile && (
+                          <div className="flex justify-center">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={handleOpenCamera}
+                              className="flex items-center space-x-2 bg-[#8f4acd]/20 hover:bg-[#8f4acd]/30 dark:text-white border border-[#ab86ff]/50 p-5"
+                            >
+                              <Camera className="h-6 w-6" />
+                              <span>Tomar foto con cámara</span>
+                            </Button>
                           </div>
                         )}
-                        <input
-                          id="edit-image"
-                          type="file"
-                          className="hidden"
-                          accept="image/*"
-                          onChange={handleImageUpload}
-                        />
-                      </label>
-                    </div>
-                  </div> */}
+                      </div>
+                    )}
+                  </div>
 
                   {/* Nombre */}
                   <div className="space-y-2">
@@ -247,14 +218,7 @@ export const EditModal = ({
                       </Label>
                       <Select
                         value={editForm.type}
-                        onValueChange={(
-                          value:
-                            | "tinto"
-                            | "blanco"
-                            | "rosado"
-                            | "espumoso"
-                            | "dulce"
-                        ) =>
+                        onValueChange={(value: WineTypeKey) =>
                           setEditForm((prev) => ({
                             ...prev,
                             type: value,
@@ -268,7 +232,7 @@ export const EditModal = ({
                         <SelectContent className="dark:bg-gray-700 dark:border-gray-600">
                           {Object.entries(WINE_TYPES).map(([key, value]) => (
                             <SelectItem
-                              key={key}
+                              key={`${key}-edit-modal1`}
                               value={key}
                               className="dark:text-white dark:focus:bg-gray-600"
                             >
@@ -289,7 +253,7 @@ export const EditModal = ({
                           <div className="flex flex-wrap gap-2">
                             {editForm.grapes.map((grape) => (
                               <Badge
-                                key={grape}
+                                key={`${grape}-edit-modal2`}
                                 variant="secondary"
                                 className="flex items-center gap-1"
                               >
@@ -363,7 +327,7 @@ export const EditModal = ({
                                   )
                                   .map((grape) => (
                                     <SelectItem
-                                      key={grape}
+                                      key={`${grape}-edit-modal3`}
                                       value={grape}
                                       className="dark:text-white dark:focus:bg-gray-600"
                                     >
@@ -442,7 +406,7 @@ export const EditModal = ({
                       <div className="flex-1">
                         <Input
                           type="text"
-                          value={editRating}
+                          value={editForm.rating || ""}
                           onChange={handleRatingChange}
                           placeholder="8.5"
                           className="dark:bg-gray-700 dark:border-gray-600 dark:text-white"
@@ -457,7 +421,7 @@ export const EditModal = ({
                           <Star className="h-5 w-5 fill-yellow-400/50 text-yellow-400 relative -top-[1px]" />
                         </div>
                         <span className="text-sm min-w-[60px]">
-                          {editRating}
+                          {editForm.rating}
                           <span className="text-[11px] text-gray-400 dark:text-gray-500 text-bottom relative left-[2px]">
                             /10
                           </span>
@@ -487,31 +451,133 @@ export const EditModal = ({
                       placeholder="Describe las características del vino..."
                     />
                   </div>
-                </form>
-              </div>
 
-              <div className="shrink-0 px-6 py-4 border-t dark:border-gray-700 bg-white dark:bg-gray-800">
-                <Button
-                  type="submit"
-                  onClick={handleEditSubmit}
-                  disabled={
-                    isLoading ||
-                    !editForm.rating ||
-                    editForm.rating === "" ||
-                    !editForm.name ||
-                    !editForm.type ||
-                    !editForm.grapes ||
-                    editForm.grapes.length === 0
-                  }
-                  className="w-full"
-                >
-                  {isLoading ? "Guardando..." : "Guardar Cambios"}
-                </Button>
+                  {/* Audio */}
+                  <div className="space-y-2">
+                    <Label htmlFor="audio" className="dark:text-white">
+                      Audio
+                    </Label>
+                    {editForm.audio.preview && !modifAudio && (
+                      <div className="flex flex-col gap-2 w-full items-center">
+                        <audio
+                          src={editForm.audio.preview}
+                          controls
+                          className="w-full"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setModifAudio(true)}
+                          className="bg-[#8e55c2]/30 hover:bg-[#8e55c2]/40 dark:bg-[#8f4acd]/20 dark:hover:bg-[#8f4acd]/30 text-black dark:text-white border border-[#ab86ff]/50 p-5"
+                        >
+                          Modificar audio
+                        </Button>
+                      </div>
+                    )}
+                    {modifAudio && (
+                      <div className="flex flex-row gap-2 w-full items-center">
+                        <AudioBox
+                          setAudio={(audio) =>
+                            setEditForm((prev) => ({
+                              ...prev,
+                              audio: {
+                                url: "",
+                                file: audio || undefined,
+                                preview: undefined,
+                              },
+                            }))
+                          }
+                        />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => setModifAudio(false)}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Submit button */}
+                  <div className="shrink-0 py-4 border-t dark:border-gray-700">
+                    <Button
+                      type="submit"
+                      disabled={
+                        isLoading ||
+                        !editForm.rating ||
+                        editForm.rating === "" ||
+                        !editForm.name ||
+                        !editForm.type ||
+                        !editForm.grapes ||
+                        editForm.grapes.length === 0
+                      }
+                      className="w-full"
+                    >
+                      {isLoading ? "Guardando..." : "Guardar Cambios"}
+                    </Button>
+                  </div>
+                </form>
               </div>
             </motion.div>
           </DialogContent>
         </Dialog>
       )}
+
+      {/* Modal de Cámara */}
+      <Dialog key="camera-modal" open={isCameraOpen} onOpenChange={closeCamera}>
+        <DialogContent className="max-w-md w-full mx-4 dark:bg-gray-800 dark:border-gray-700">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2 dark:text-white">
+              <Camera className="h-5 w-5" />
+              <span>Tomar Foto</span>
+            </DialogTitle>
+            <DialogDescription className="dark:text-gray-400">
+              Posiciona la botella en el centro y toca el botón para capturar la
+              foto.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="relative bg-black rounded-lg overflow-hidden">
+              <video
+                ref={videoRef}
+                className="w-full h-64 object-cover"
+                autoPlay
+                playsInline
+                muted
+              />
+
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className="border-2 border-white border-dashed rounded-lg w-48 h-48 opacity-50"></div>
+              </div>
+            </div>
+
+            <canvas ref={canvasRef} className="hidden" />
+
+            <div className="flex space-x-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={closeCamera}
+                className="flex-1 dark:border-gray-600 dark:text-gray-300"
+              >
+                <X className="h-4 w-4 mr-2" />
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                onClick={capturePhoto}
+                className="flex-1 bg-purple-600 hover:bg-purple-700"
+              >
+                <Camera className="h-4 w-4 mr-2" />
+                Capturar
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </AnimatePresence>
   );
 };

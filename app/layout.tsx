@@ -11,7 +11,7 @@ import { Footer } from "@/components/footer";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "MisVinos",
+  title: "Vinofy",
   description: "Registra y gestiona tu colección de vinos",
 };
 
