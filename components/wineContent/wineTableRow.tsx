@@ -25,11 +25,13 @@ export const WineTableRow = ({ wine }: { wine: Wine }) => {
     >
       <td className="py-4 px-4 hidden md:table-cell sticky left-0 bg-white dark:bg-gray-800 min-w-[100px]">
         <div className="flex items-center justify-center">
-          <img
-            src={wine.image.signedUrl || "/image2.png"}
-            alt={wine.name}
-            className="w-12 h-12 rounded-lg object-cover"
-          />
+          {wine.image?.signedUrl ? (
+            <img
+              src={wine.image.signedUrl}
+              alt={wine.name}
+              className="w-12 h-12 rounded-lg object-cover"
+            />
+          ) : null}
         </div>
       </td>
       <td className="py-4 px-4 min-w-[150px]">

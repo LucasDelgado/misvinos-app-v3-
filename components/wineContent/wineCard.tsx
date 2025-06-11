@@ -13,6 +13,7 @@ import { Badge } from "../ui/badge";
 import { Wine } from "@/types/wine";
 import { useState } from "react";
 import { slugify } from "@/lib/utils";
+import { Logo } from "@/lib/svg";
 
 export const WineCard = ({ wine }: { wine: Wine }) => {
   const wineName = slugify(wine.name);
@@ -37,12 +38,20 @@ export const WineCard = ({ wine }: { wine: Wine }) => {
         }`}
       >
         <div className="h-80 relative bg-gray-100 dark:bg-gray-700 overflow-hidden flex items-center justify-center p-4">
-          <img
-            src={wine.image.signedUrl || "/image2.png"}
-            alt={wine.name}
-            className="max-h-full max-w-full object-contain"
-            loading="lazy"
-          />
+          {wine.image?.signedUrl ? (
+            <img
+              src={wine.image.signedUrl}
+              alt={wine.name}
+              className="max-h-full max-w-full object-contain"
+              loading="lazy"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <div className="w-20 h-20 flex items-center justify-center border border-[#9333ea] rounded-full">
+                <Logo height={40} width={40} fill={"#b974f7"} />
+              </div>
+            </div>
+          )}
         </div>
         <CardHeader>
           <div className="flex justify-between items-start">

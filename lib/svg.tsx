@@ -1,15 +1,17 @@
 export const Logo = ({
   height = 30,
   width = 30,
+  fill = "#fff",
 }: {
   height?: number;
   width?: number;
+  fill?: string;
 }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     width={width}
     height={height}
-    fill="#fff"
+    fill={fill}
     stroke="#fff"
     strokeWidth="0.001"
     aria-hidden="true"

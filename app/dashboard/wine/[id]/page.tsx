@@ -28,6 +28,7 @@ import { deleteWineRepository } from "@/repository/sql";
 import { useToast } from "@/components/ui/use-toast";
 import { Toaster } from "@/components/ui/toaster";
 import Loading from "../../loading";
+import { Logo } from "@/lib/svg";
 
 export default function WineDetailPage() {
   const router = useRouter();
@@ -109,11 +110,19 @@ export default function WineDetailPage() {
             {/* Imagen del vino */}
             <div className="space-y-6">
               <div className="aspect-square bg-gray-100 dark:bg-gray-700 rounded-2xl overflow-hidden shadow-lg">
-                <img
-                  src={wine.image.signedUrl || "/image2.png"}
-                  alt={wine.name}
-                  className="w-full h-full object-contain"
-                />
+                {wine.image?.signedUrl ? (
+                  <img
+                    src={wine.image.signedUrl}
+                    alt={wine.name}
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <div className="w-20 h-20 flex items-center justify-center border border-[#9333ea] rounded-full">
+                      <Logo height={40} width={40} fill={"#b974f7"} />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
