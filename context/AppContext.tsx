@@ -97,10 +97,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Cargar vinos cuando el usuario está autenticado
   useEffect(() => {
-    if (user) {
+    if (!user) return;
+
+    // Solo cargar vinos si no los tenemos o si el usuario cambió
+    if (!wines || wines.length === 0) {
       refreshWines();
     }
-  }, [user]);
+  }, [user?.id]); // Solo dependemos del ID del usuario, no del objeto completo
 
   const updateUserPreferences = (preferences: Partial<UserPreferences>) => {
     setUserPreferences((prev) => ({

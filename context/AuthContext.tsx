@@ -36,7 +36,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
-      router.refresh();
     });
 
     return () => {
@@ -61,7 +60,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } else if (!isAuthenticated && !isPublicRoute) {
       router.replace("/");
     }
-  }, [user, loading, pathname]);
+  }, [user]);
 
   return (
     <AuthContext.Provider value={{ user, loading, signOut }}>

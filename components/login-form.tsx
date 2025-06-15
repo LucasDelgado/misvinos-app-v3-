@@ -20,7 +20,7 @@ import { Logo } from "@/lib/svg";
 export function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
-  const { loading } = useAuth();
+  const { loading, user } = useAuth();
 
   const handleSocialLogin = async (
     provider: "google" | "facebook" | "twitter"
@@ -38,7 +38,7 @@ export function LoginForm() {
     }
   };
 
-  if (loading) {
+  if (loading || user) {
     return (
       <div className="flex items-center justify-center h-screen">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 dark:border-purple-400" />
