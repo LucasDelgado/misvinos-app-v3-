@@ -121,6 +121,19 @@ export const useWineHandleCUD = (
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      const maxSize = 2 * 1024 * 1024;
+      if (file.size > maxSize) {
+        toast({
+          title: "Archivo demasiado grande",
+          description: "La imagen debe tener un tamaño máximo de 2MB.",
+          variant: "destructive",
+        });
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
+        return;
+      }
+
       const reader = new FileReader();
       reader.onload = (e) => {
         const imageUrl = e.target?.result as string;
@@ -155,7 +168,6 @@ export const useWineHandleCUD = (
         await addWineRepository(wine);
       }
       if (typeSubmit === "update") {
-        console.log("SAPEEEEE", wine);
         await updateWineRepository(wine);
       }
 
