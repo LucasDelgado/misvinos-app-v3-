@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Settings } from "lucide-react";
+import { LogOut, Settings, Download } from "lucide-react";
 import { ThemeToggle } from "../theme-toggle";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -11,9 +11,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import * as Portal from "@radix-ui/react-portal";
 import { Logo } from "@/lib/svg";
+import { useApp } from "@/context/AppContext";
+import { exportWinesToExcel } from "@/lib/excel-export";
+import { useToast } from "@/components/ui/use-toast";
 
 export const Header = () => {
   const { user, signOut } = useAuth();
+  const { wines } = useApp();
+  const { toast } = useToast();
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -27,6 +32,33 @@ export const Header = () => {
   const handleTitleClick = () => {
     if (pathname === "/dashboard") return;
     router.push(!!user ? "/dashboard" : "/");
+  };
+
+  const handleExportExcel = () => {
+    try {
+      if (!wines || wines.length === 0) {
+        toast({
+          title: "No hay vinos para exportar",
+          description: "Agrega algunos vinos a tu colección antes de exportar.",
+          variant: "warning",
+        });
+        return;
+      }
+
+      exportWinesToExcel(wines, "mis-vinos");
+      toast({
+        title: "Exportación exitosa",
+        description: `Se han exportado ${wines.length} vinos a Excel.`,
+        variant: "success",
+      });
+    } catch (error) {
+      console.error("Error al exportar:", error);
+      toast({
+        title: "Error al exportar",
+        description: "Hubo un problema al generar el archivo Excel.",
+        variant: "destructive",
+      });
+    }
   };
 
   useEffect(() => {
@@ -74,6 +106,12 @@ export const Header = () => {
       icon: <Settings className="mr-2 h-4 w-4" />,
       label: "Configuración",
       onClick: () => setIsSettingsModalOpen(true),
+    },
+    {
+      icon: <Download className="mr-2 h-4 w-4" />,
+      label: "Exportar Vinos a Excel",
+      onClick: handleExportExcel,
+      disabled: !wines || wines.length === 0,
     },
     {
       icon: <LogOut className="mr-2 h-4 w-4" />,
@@ -148,12 +186,19 @@ export const Header = () => {
                           {menuItems.map((item, index) => (
                             <div key={index}>
                               <motion.button
-                                className="w-full flex items-center px-2 py-1.5 text-sm rounded-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                                className={`w-full flex items-center px-2 py-1.5 text-sm rounded-sm transition-colors ${
+                                  item.disabled
+                                    ? "text-gray-400 cursor-not-allowed"
+                                    : "hover:bg-gray-100 dark:hover:bg-gray-700"
+                                }`}
                                 onClick={() => {
-                                  setIsOpen(false);
-                                  item.onClick();
+                                  if (!item.disabled) {
+                                    setIsOpen(false);
+                                    item.onClick();
+                                  }
                                 }}
-                                whileHover={{ x: 2 }}
+                                disabled={item.disabled}
+                                whileHover={!item.disabled ? { x: 2 } : {}}
                                 transition={{ duration: 0.1 }}
                               >
                                 {item.icon}
