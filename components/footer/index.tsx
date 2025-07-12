@@ -9,7 +9,7 @@ export const Footer = () => {
         <div className="flex justify-between items-center">
           <div className="flex flex-col gap-2">
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              © {currentYear} Vinofy.
+              © {currentYear} Vinofy.app
             </p>
             <p className="text-sm text-gray-600 dark:text-gray-400">
               <Link href="/tyc" className="hover:underline">

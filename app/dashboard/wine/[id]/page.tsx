@@ -26,7 +26,6 @@ import { useApp } from "@/context/AppContext";
 import { useAuth } from "@/context/AuthContext";
 import { deleteWineRepository } from "@/repository/sql";
 import { useToast } from "@/components/ui/use-toast";
-import { Toaster } from "@/components/ui/toaster";
 import Loading from "../../loading";
 import { Logo } from "@/lib/svg";
 
@@ -61,7 +60,6 @@ export default function WineDetailPage() {
             </Link>
           </div>
         </div>
-        <Toaster />
       </>
     );
   }
@@ -340,7 +338,6 @@ export default function WineDetailPage() {
           </AlertDialog>
         )}
       </AnimatePresence>
-      <Toaster />
     </>
   );
 }

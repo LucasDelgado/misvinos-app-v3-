@@ -138,7 +138,7 @@ export const WineContent = () => {
               }}
               style={{ overflow: "hidden" }}
             >
-              <CardContent className="pt-0 pb-6">
+              <CardContent className="pt-0 pb-6 px-0 md:px-6">
                 {userPreferences.viewMode === "grid" ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {winesInGroup.map((wine: WineType) => (

@@ -35,7 +35,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { WINE_TYPES, WineTypeKey } from "@/types/wine";
-import { Toaster } from "@/components/ui/toaster";
 import { useAuth } from "@/context/AuthContext";
 import { AudioBox } from "@/components/audioBox";
 import { useWineHandleCUD } from "@/hook/useWineHandleCUD";
@@ -567,7 +566,6 @@ export default function AddWine() {
           </DialogContent>
         </Dialog>
       </div>
-      <Toaster />
     </>
   );
 }
